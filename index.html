@@ -1,0 +1,28 @@
+<!--
+New NLos Project(v.3 Alpha)
+Copyright © Naoul all rights reserved.
+System Index Main file
+NEVER DELETER OR MOVE THIS FILE.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+<script src="/NLos/OSsystem/BasicNLosSet.js"></script>
+<script src="/NLos/OSsystem/BasicNLosFunction.js"></script>
+<link href="/NLos/OSsystem/index-style.css" type="text/css" rel="stylesheet">
+</head>
+<body style="background-color:black;margin:0px;">
+<div class="GetOSPermission">
+<div style="color:white;text-align:center;float: none;text-align: center;width: 100;margin: 30;padding: 20px;">
+<h1 style="font-size:100px;color:#B19CD9">NLos</h1>
+<h6 style="font-size:20px" id="Booting">브라우저 정책상 OS를 부팅시키려면 사용자의 필수 허용이 필요합니다.</h6>
+<a href="javascript:StartBoot()" style="text-align:center"><div id="btn_group"> <button id="button">OS 부팅시키기</button></div></a>
+<script>
+  if(window.location.search=="?f=1"){
+    setTimeout("StartBoot();",500);
+  }
+</script>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+/*
+New NLos Project(v.3 Alpha)
+Copyright © Naoul all rights reserved.
+System BIOS Command file - Css file
+NEVER DELETE OR MOVE THIS FILE.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap');
+
+body {
+  margin: 0 0 0 0;
+  border: 0 0 0 0;
+  padding: 0 0 0 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Nanum Gothic Coding', monospace;
+}
+
+.html {
+  font-size: 110%;
+}

@@ -1,0 +1,51 @@
+/*
+New NLos Project(v.3 Alpha)
+Copyright © Naoul all rights reserved.
+OS Main UI Css File
+NEVER DELETE OR MOVE THIS FILE.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap');
+
+body {
+  font-family: 'Nanum Gothic Coding', monospace;
+}
+
+.html {
+  font-size: 110%;
+}
+
+html,body{
+  margin:0; padding:0;
+}
+
+footer{
+  padding:10px 0;
+  background-color:rgba(0, 0, 0, 0.0);
+}
+
+#account{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  display:none;
+}
+/*///////////////////*/
+.loader{
+  margin: 0 0 2em;
+  height: 0;
+  width: 30px;
+  text-align: center;
+  padding: 0;
+  margin: 0 auto 1em;
+  display: inline-block;
+  vertical-align: top;
+}
+
+/*
+  Set the color of the icon
+*/
+svg path,
+svg rect{
+  fill: black;
+}
+/*///////////////////*/

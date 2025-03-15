@@ -1,0 +1,13 @@
+/*
+New NLos Project(v.3 Alpha)
+Copyright © Naoul all rights reserved.
+OS 404 Main file design css
+Corrupting this file may cause problems with operating the OS.
+*/
+.html {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+.html::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+}

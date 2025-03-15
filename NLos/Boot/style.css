@@ -1,0 +1,42 @@
+/*
+New NLos Project(v.3 Alpha)
+Copyright © Naoul all rights reserved.
+System Boot file - Css file
+NEVER DELETE OR MOVE THIS FILE.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap');
+
+body {
+  margin: 0 0 0 0;
+  border: 0 0 0 0;
+  padding: 0 0 0 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Nanum Gothic Coding', monospace;
+  cursor: progress;
+}
+
+.html {
+  font-size: 110%;
+  cursor: progress;
+}
+/*///////////////////*/
+.loader{
+  margin: 0 0 2em;
+  height: 0;
+  width: 30px;
+  text-align: center;
+  padding: 0;
+  margin: 0 auto 1em;
+  display: inline-block;
+  vertical-align: top;
+}
+
+/*
+  Set the color of the icon
+*/
+svg path,
+svg rect{
+  fill: #B19CD9;
+}
+/*///////////////////*/
