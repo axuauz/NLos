@@ -213,6 +213,10 @@ const fileSystem = {
       'Cookie': {
         type: 'folder',
         children: {}
+      },
+      'Desktop': {
+        type: 'folder',
+        children: {}
       }
     }
   }
@@ -221,6 +225,7 @@ const fileSystem = {
 window.onload = function() {
   loadCurrentDirectory();
   updateCookieFolder();
+  updateDesktopFolder();
 }
 
 function loadCurrentDirectory() {
@@ -340,6 +345,79 @@ function updateCookieFolder() {
   } catch (e) {
     console.error('Cookie 폴더 업데이트 오류:', e);
   }
+}
+
+function updateDesktopFolder() {
+  try {
+    // 부모 창에서 데스크톱 아이템 가져오기
+    let desktopItems = [];
+    
+    if (parent.desktopItems) {
+      desktopItems = parent.desktopItems;
+    } else {
+      // 쿠키에서 데스크톱 아이템 가져오기
+      const savedItems = parent.GetCookie('desktopItems');
+      if (savedItems) {
+        desktopItems = JSON.parse(decodeURIComponent(savedItems));
+      }
+    }
+    
+    // Desktop 폴더에 파일/폴더 추가
+    if (!fileSystem['/NLos'].children['Desktop']) {
+      fileSystem['/NLos'].children['Desktop'] = { type: 'folder', children: {} };
+    }
+    
+    const desktopChildren = {};
+    
+    desktopItems.forEach(item => {
+      if (item.type === 'file') {
+        desktopChildren[item.name] = {
+          type: 'file',
+          content: item.content || '빈 파일'
+        };
+      } else if (item.type === 'folder') {
+        desktopChildren[item.name] = {
+          type: 'folder',
+          children: {}
+        };
+      } else if (item.type === 'app') {
+        desktopChildren[item.name + '.lnk'] = {
+          type: 'file',
+          content: `앱 바로가기: ${item.name}\nID: ${item.id}\n위치: x=${item.x}, y=${item.y}`
+        };
+      }
+    });
+    
+    // 데스크톱 정보 파일 추가
+    desktopChildren['desktop_info.txt'] = {
+      type: 'file',
+      content: `Desktop Information\n\nTotal Items: ${desktopItems.length}\nLast Updated: ${new Date().toLocaleString()}\n\nItems:\n${desktopItems.map(item => `${item.type}: ${item.name} (${item.x}, ${item.y})`).join('\n')}`
+    };
+    
+    fileSystem['/NLos'].children['Desktop'].children = desktopChildren;
+  } catch (e) {
+    console.error('Desktop 폴더 업데이트 오류:', e);
+  }
+}
+
+// 데스크톱 업데이트 이벤트 리스너
+window.addEventListener('message', function(event) {
+  if (event.data && event.data.type === 'desktopUpdate') {
+    updateDesktopFolder();
+    if (currentPath === '/NLos/Desktop') {
+      loadCurrentDirectory();
+    }
+  }
+});
+
+// 부모 창의 데스크톱 업데이트 이벤트 리스너
+if (parent !== window) {
+  parent.addEventListener('desktopUpdate', function() {
+    updateDesktopFolder();
+    if (currentPath === '/NLos/Desktop') {
+      loadCurrentDirectory();
+    }
+  });
 }
 </script>
 </body>

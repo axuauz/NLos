@@ -211,21 +211,42 @@ function installApp(appId) {
     // 부모 창 변수 업데이트
     parent[slotName] = appId;
     
-    alert(`${getAppName(appId)}이(가) 성공적으로 설치되었습니다!`);
-    loadApps();
-    loadInstalledApps();
-    
-    // 부모 창에 새 아이콘 추가
+    // UnderBar에 앱 추가
     if (parent.addNewAppIcon) {
       parent.addNewAppIcon(slotNumber, appId);
     }
     
-    // 페이지 새로고침으로 아이콘 즉시 표시
-    setTimeout(() => {
-      parent.location.reload();
-    }, 1000);
+    // 바탕화면에도 앱 추가
+    if (parent.addAppToDesktop) {
+      const appInfo = availableApps.find(app => app.id === appId);
+      if (appInfo) {
+        // 랜덤 위치에 배치
+        const x = 100 + Math.random() * 300;
+        const y = 100 + Math.random() * 200;
+        parent.addAppToDesktop({
+          id: appId,
+          type: 'app',
+          name: appInfo.name
+        }, x, y);
+      }
+    }
+    
+    // 알림 표시
+    if (parent.showNotification) {
+      parent.showNotification('App Store', `${getAppName(appId)}이(가) 성공적으로 설치되었습니다!`);
+    } else {
+      alert(`${getAppName(appId)}이(가) 성공적으로 설치되었습니다!`);
+    }
+    
+    loadApps();
+    loadInstalledApps();
+    
   } catch(e) {
-    alert('앱 설치 중 오류가 발생했습니다.');
+    if (parent.showNotification) {
+      parent.showNotification('App Store', '앱 설치 중 오류가 발생했습니다.');
+    } else {
+      alert('앱 설치 중 오류가 발생했습니다.');
+    }
     console.error(e);
   }
 }

@@ -244,6 +244,205 @@ function stopDrag() {
   document.removeEventListener('mouseup', stopDrag);
 }
 
+// 바탕화면 관리 시스템
+let desktopItems = [];
+
+function initializeDesktop() {
+  loadDesktopItems();
+  createDesktopContextMenu();
+  setupDesktopDropZone();
+}
+
+function loadDesktopItems() {
+  try {
+    const savedItems = GetCookie('desktopItems');
+    if (savedItems) {
+      desktopItems = JSON.parse(decodeURIComponent(savedItems));
+      renderDesktopItems();
+    }
+  } catch (e) {
+    console.error('데스크톱 아이템 로드 오류:', e);
+  }
+}
+
+function saveDesktopItems() {
+  try {
+    const expire = new Date();
+    expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000));
+    SetCookie('desktopItems', encodeURIComponent(JSON.stringify(desktopItems)), expire);
+  } catch (e) {
+    console.error('데스크톱 아이템 저장 오류:', e);
+  }
+}
+
+function renderDesktopItems() {
+  // 기존 데스크톱 아이템 제거
+  document.querySelectorAll('.desktop-item').forEach(item => item.remove());
+  
+  desktopItems.forEach(item => {
+    createDesktopItem(item);
+  });
+}
+
+function createDesktopItem(item) {
+  const desktopItem = document.createElement('div');
+  desktopItem.className = 'desktop-item';
+  desktopItem.style.left = item.x + 'px';
+  desktopItem.style.top = item.y + 'px';
+  
+  if (item.type === 'app') {
+    desktopItem.innerHTML = `
+      <div class="desktop-icon" style="background-image: url('/NLos/file/AppIcon/${item.id}.png')"></div>
+      <div class="desktop-label">${item.name}</div>
+    `;
+    desktopItem.ondblclick = () => OpenApp(item.id);
+  } else if (item.type === 'file') {
+    desktopItem.innerHTML = `
+      <div class="desktop-icon file-icon">📄</div>
+      <div class="desktop-label">${item.name}</div>
+    `;
+    desktopItem.ondblclick = () => openDesktopFile(item);
+  } else if (item.type === 'folder') {
+    desktopItem.innerHTML = `
+      <div class="desktop-icon folder-icon">📁</div>
+      <div class="desktop-label">${item.name}</div>
+    `;
+    desktopItem.ondblclick = () => openDesktopFolder(item);
+  }
+  
+  // 드래그 가능하게 만들기
+  desktopItem.draggable = true;
+  desktopItem.ondragstart = (e) => {
+    e.dataTransfer.setData('text/plain', JSON.stringify(item));
+  };
+  
+  // 우클릭 메뉴
+  desktopItem.oncontextmenu = (e) => {
+    e.preventDefault();
+    showDesktopItemContextMenu(e, item);
+  };
+  
+  document.body.appendChild(desktopItem);
+}
+
+function createDesktopContextMenu() {
+  document.body.oncontextmenu = (e) => {
+    // 데스크톱 영역에서만 컨텍스트 메뉴 표시
+    if (e.target === document.body || e.target.classList.contains('desktop-area')) {
+      e.preventDefault();
+      showDesktopContextMenu(e);
+    }
+  };
+}
+
+function showDesktopContextMenu(e) {
+  const contextMenu = document.createElement('div');
+  contextMenu.className = 'desktop-context-menu';
+  contextMenu.style.left = e.clientX + 'px';
+  contextMenu.style.top = e.clientY + 'px';
+  
+  contextMenu.innerHTML = `
+    <div class="context-menu-item" onclick="createNewFolder(${e.clientX}, ${e.clientY})">📁 새 폴더</div>
+    <div class="context-menu-item" onclick="createNewFile(${e.clientX}, ${e.clientY})">📄 새 파일</div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item" onclick="refreshDesktop()">🔄 새로고침</div>
+  `;
+  
+  document.body.appendChild(contextMenu);
+  
+  // 클릭 시 메뉴 제거
+  setTimeout(() => {
+    document.addEventListener('click', function removeMenu() {
+      contextMenu.remove();
+      document.removeEventListener('click', removeMenu);
+    });
+  }, 100);
+}
+
+function createNewFolder(x, y) {
+  const name = prompt('폴더 이름을 입력하세요:', '새 폴더');
+  if (name) {
+    const newFolder = {
+      id: 'folder_' + Date.now(),
+      type: 'folder',
+      name: name,
+      x: x,
+      y: y,
+      contents: []
+    };
+    
+    desktopItems.push(newFolder);
+    saveDesktopItems();
+    createDesktopItem(newFolder);
+    updateFileExplorerDesktop();
+  }
+}
+
+function createNewFile(x, y) {
+  const name = prompt('파일 이름을 입력하세요:', '새 파일.txt');
+  if (name) {
+    const newFile = {
+      id: 'file_' + Date.now(),
+      type: 'file',
+      name: name,
+      x: x,
+      y: y,
+      content: ''
+    };
+    
+    desktopItems.push(newFile);
+    saveDesktopItems();
+    createDesktopItem(newFile);
+    updateFileExplorerDesktop();
+  }
+}
+
+function setupDesktopDropZone() {
+  document.body.ondragover = (e) => {
+    e.preventDefault();
+  };
+  
+  document.body.ondrop = (e) => {
+    e.preventDefault();
+    const data = e.dataTransfer.getData('text/plain');
+    
+    try {
+      const item = JSON.parse(data);
+      
+      // 앱 바로가기 추가
+      if (item.type === 'app' || item.id) {
+        addAppToDesktop(item, e.clientX, e.clientY);
+      }
+    } catch (error) {
+      console.error('드롭 처리 오류:', error);
+    }
+  };
+}
+
+function addAppToDesktop(app, x, y) {
+  const desktopApp = {
+    id: app.id || app.name,
+    type: 'app',
+    name: app.name || app.id,
+    x: x,
+    y: y
+  };
+  
+  desktopItems.push(desktopApp);
+  saveDesktopItems();
+  createDesktopItem(desktopApp);
+  updateFileExplorerDesktop();
+}
+
+function updateFileExplorerDesktop() {
+  // FileExplorer의 Desktop 폴더 업데이트를 위한 이벤트 발송
+  const event = new CustomEvent('desktopUpdate', { detail: desktopItems });
+  window.dispatchEvent(event);
+}
+
+// 페이지 로드 시 데스크톱 초기화
+document.addEventListener('DOMContentLoaded', initializeDesktop);
+
 // 다중 앱 아이콘 지원을 위한 함수
 function addNewAppIcon(slotNumber, appId) {
   const underBar = document.getElementById('UnderBar');
@@ -254,10 +453,102 @@ function addNewAppIcon(slotNumber, appId) {
   newIcon.style.backgroundImage = `url('/NLos/file/AppIcon/${appId}.png')`;
   newIcon.onclick = function() { OpenApp(appId); };
   
+  // 드래그 가능하게 만들기
+  newIcon.draggable = true;
+  newIcon.ondragstart = (e) => {
+    e.dataTransfer.setData('text/plain', JSON.stringify({
+      type: 'app',
+      id: appId,
+      name: appId,
+      fromUnderBar: true
+    }));
+  };
+  
   // Settings 아이콘 앞에 삽입
   const settingsIcon = document.getElementById('SettingsIcon');
   underBar.insertBefore(newIcon, settingsIcon);
 }
+
+// UnderBar 드래그 앤 드롭 설정
+function setupUnderBarDragDrop() {
+  const underBar = document.getElementById('UnderBar');
+  
+  underBar.ondragover = (e) => {
+    e.preventDefault();
+    underBar.classList.add('drag-over');
+  };
+  
+  underBar.ondragleave = (e) => {
+    if (!underBar.contains(e.relatedTarget)) {
+      underBar.classList.remove('drag-over');
+    }
+  };
+  
+  underBar.ondrop = (e) => {
+    e.preventDefault();
+    underBar.classList.remove('drag-over');
+    
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      
+      if (data.type === 'app' && !data.fromUnderBar) {
+        addAppToUnderBar(data);
+      }
+    } catch (error) {
+      console.error('UnderBar 드롭 처리 오류:', error);
+    }
+  };
+  
+  // 기존 아이콘들도 드래그 가능하게 만들기
+  const existingIcons = underBar.querySelectorAll('.app-icon');
+  existingIcons.forEach(icon => {
+    if (icon.id !== 'SettingsIcon') { // Settings 아이콘은 제외
+      icon.draggable = true;
+      icon.ondragstart = (e) => {
+        const appId = icon.title || icon.id.replace('AppIcon', '').replace('Icon', '');
+        e.dataTransfer.setData('text/plain', JSON.stringify({
+          type: 'app',
+          id: appId,
+          name: appId,
+          fromUnderBar: true
+        }));
+      };
+    }
+  });
+}
+
+function addAppToUnderBar(app) {
+  // 다음 사용 가능한 슬롯 찾기
+  let slotNumber = getNextAvailableSlot();
+  if (slotNumber === -1) {
+    showNotification('UnderBar', '더 이상 앱을 추가할 수 없습니다. (최대 10개)');
+    return;
+  }
+  
+  // 쿠키에 저장
+  const slotName = `UnderBarAppIcon${slotNumber}`;
+  const expire = new Date();
+  expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
+  SetCookie(slotName, app.id, expire);
+  
+  // 아이콘 추가
+  addNewAppIcon(slotNumber, app.id);
+  
+  showNotification('UnderBar', `${app.name}이(가) UnderBar에 추가되었습니다.`);
+}
+
+function getNextAvailableSlot() {
+  for (let i = 2; i <= 10; i++) {
+    const slotApp = GetCookie(`UnderBarAppIcon${i}`);
+    if (!slotApp || slotApp === '') {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// 페이지 로드 시 UnderBar 드래그 앤 드롭 설정
+document.addEventListener('DOMContentLoaded', setupUnderBarDragDrop);
 
 // 알림 시스템
 let notifications = [];
@@ -326,7 +617,29 @@ function addToNotificationCenter(notification) {
   // 알림센터에 알림 추가 (나중에 구현될 함수)
 }
 
-// 제어센터 및 알림센터 토글
+let controlCenterTimeout;
+let notificationCenterTimeout;
+
+// 제어센터 표시/숨김
+function showControlCenter() {
+  clearTimeout(controlCenterTimeout);
+  const controlCenter = document.getElementById('controlCenter');
+  if (controlCenter) {
+    controlCenter.classList.add('show');
+  } else {
+    createControlCenter();
+  }
+}
+
+function hideControlCenterDelayed() {
+  controlCenterTimeout = setTimeout(() => {
+    const controlCenter = document.getElementById('controlCenter');
+    if (controlCenter) {
+      controlCenter.classList.remove('show');
+    }
+  }, 500);
+}
+
 function toggleControlCenter() {
   const controlCenter = document.getElementById('controlCenter');
   if (controlCenter) {
@@ -342,27 +655,34 @@ function createControlCenter() {
   controlCenter.className = 'control-center';
   
   controlCenter.innerHTML = `
-    <div class="control-item">
-      <span>🌐 WiFi</span>
-      <button class="control-toggle active" id="wifiToggle" onclick="toggleWifi()">ON</button>
+    <h3>제어센터</h3>
+    <div class="control-grid">
+      <div class="control-card active" id="wifiCard" onclick="toggleWifi()">
+        <span class="control-icon">🌐</span>
+        <span class="control-label">WiFi</span>
+      </div>
+      <div class="control-card" id="bluetoothCard" onclick="toggleBluetooth()">
+        <span class="control-icon">📶</span>
+        <span class="control-label">Bluetooth</span>
+      </div>
+      <div class="control-card" id="fullscreenCard" onclick="toggleFullscreen()">
+        <span class="control-icon">🔆</span>
+        <span class="control-label">전체화면</span>
+      </div>
+      <div class="control-card" id="darkmodeCard" onclick="toggleDarkMode()">
+        <span class="control-icon">🌙</span>
+        <span class="control-label">다크모드</span>
+      </div>
     </div>
     <div class="control-item">
-      <span>📶 Bluetooth</span>
-      <button class="control-toggle" id="bluetoothToggle" onclick="toggleBluetooth()">OFF</button>
-    </div>
-    <div class="control-item">
-      <span>🔆 전체화면</span>
-      <button class="control-toggle" id="fullscreenToggle" onclick="toggleFullscreen()">OFF</button>
-    </div>
-    <div class="control-item">
-      <span>🌙 다크모드</span>
-      <button class="control-toggle" id="darkmodeToggle" onclick="toggleDarkMode()">OFF</button>
-    </div>
-    <div class="control-item">
-      <span>🔊 소리</span>
-      <input type="range" min="0" max="100" value="50" id="volumeSlider" onchange="changeVolume(this.value)" style="margin-left: 10px;">
+      <span>🔊 볼륨</span>
+      <input type="range" min="0" max="100" value="50" id="volumeSlider" onchange="changeVolume(this.value)" class="control-slider">
     </div>
   `;
+  
+  // 마우스 호버 이벤트 추가
+  controlCenter.onmouseenter = () => clearTimeout(controlCenterTimeout);
+  controlCenter.onmouseleave = hideControlCenterDelayed;
   
   document.body.appendChild(controlCenter);
   setTimeout(() => {

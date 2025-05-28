@@ -129,12 +129,53 @@ function proceedToLogin() {
 function login() {
   const savedPassword = GetCookie('userPassword');
   const autoLogin = GetCookie('autoLogin');
+  const isFirstLogin = GetCookie('firstLogin');
+  
+  // 첫 로그인인 경우 비밀번호 설정 안내
+  if (!isFirstLogin) {
+    showFirstLoginNotification();
+    return;
+  }
   
   if (!savedPassword || autoLogin === 'true') {
     proceedToLogin();
   } else {
     showLoginForm();
   }
+}
+
+function showFirstLoginNotification() {
+  const notificationEl = document.createElement('div');
+  notificationEl.className = 'first-login-notification';
+  notificationEl.innerHTML = `
+    <div class="notification-content">
+      <h3>🎉 NLos에 오신 것을 환영합니다!</h3>
+      <p>보안을 위해 로그인 비밀번호를 설정하시기 바랍니다.</p>
+      <p>설정 > 보안 설정에서 비밀번호를 설정할 수 있습니다.</p>
+      <button onclick="skipFirstLogin()" class="btn">나중에 설정</button>
+      <button onclick="continueFirstLogin()" class="btn primary">계속</button>
+    </div>
+  `;
+  
+  document.body.appendChild(notificationEl);
+}
+
+function skipFirstLogin() {
+  const expire = new Date();
+  expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000));
+  SetCookie('firstLogin', 'true', expire);
+  
+  document.querySelector('.first-login-notification').remove();
+  proceedToLogin();
+}
+
+function continueFirstLogin() {
+  const expire = new Date();
+  expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000));
+  SetCookie('firstLogin', 'true', expire);
+  
+  document.querySelector('.first-login-notification').remove();
+  proceedToLogin();
 }
 
 // 엔터 키 이벤트
