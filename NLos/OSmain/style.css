@@ -576,3 +576,12 @@ body {
   font-size: 12px;
   white-space: nowrap;
 }
+<!--Left-->
+<h2 id="clock" style="position: fixed;
+    top: 10px;
+    left: 20px;
+    margin: 0;
+    font-weight: bold;
+    color: white;
+    z-index: 1000;
+    font-size: 24px;">0:0</h2>

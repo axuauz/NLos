@@ -143,15 +143,35 @@ function OpenApp(appName) {
     <div class="app-titlebar" onmousedown="startDrag(event, '${appName}')">
       <span class="app-title">${appName}</span>
       <div class="window-controls">
-        <button class="window-control minimize-btn" onclick="minimizeApp('${appName}')" title="최소화">−</button>
-        <button class="window-control maximize-btn" onclick="maximizeApp('${appName}')" title="최대화">□</button>
-        <button class="window-control close-btn" onclick="CloseApp('${appName}')" title="닫기">×</button>
+        <button class="window-control minimize-btn" title="최소화">−</button>
+        <button class="window-control maximize-btn" title="최대화">□</button>
+        <button class="window-control close-btn" title="닫기">×</button>
       </div>
     </div>
     <div class="app-content" id="app-content-${appName}">
       <iframe src="/NLos/Apps/${appName}/index.html" width="100%" height="100%" frameborder="0"></iframe>
     </div>
   `;
+  
+  // 버튼 이벤트 추가
+  const minimizeBtn = appWindow.querySelector('.minimize-btn');
+  const maximizeBtn = appWindow.querySelector('.maximize-btn');
+  const closeBtn = appWindow.querySelector('.close-btn');
+  
+  minimizeBtn.onclick = (e) => {
+    e.stopPropagation();
+    minimizeApp(appName);
+  };
+  
+  maximizeBtn.onclick = (e) => {
+    e.stopPropagation();
+    maximizeApp(appName);
+  };
+  
+  closeBtn.onclick = (e) => {
+    e.stopPropagation();
+    CloseApp(appName);
+  };
   
   // 클릭 시 앞으로 가져오기
   appWindow.onclick = function() {
@@ -289,6 +309,7 @@ function createDesktopItem(item) {
   desktopItem.className = 'desktop-item';
   desktopItem.style.left = item.x + 'px';
   desktopItem.style.top = item.y + 'px';
+  desktopItem.setAttribute('data-item-id', item.id);
   
   if (item.type === 'app') {
     desktopItem.innerHTML = `
@@ -310,7 +331,45 @@ function createDesktopItem(item) {
     desktopItem.ondblclick = () => openDesktopFolder(item);
   }
   
-  // 드래그 가능하게 만들기
+  // 드래그 가능하게 만들기 (위치 변경용)
+  let isDragging = false;
+  let startX, startY, initialLeft, initialTop;
+  
+  desktopItem.onmousedown = (e) => {
+    if (e.detail === 1) { // 단일 클릭
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      initialLeft = parseInt(desktopItem.style.left);
+      initialTop = parseInt(desktopItem.style.top);
+      
+      document.onmousemove = (e) => {
+        if (isDragging) {
+          const newLeft = initialLeft + (e.clientX - startX);
+          const newTop = initialTop + (e.clientY - startY);
+          desktopItem.style.left = newLeft + 'px';
+          desktopItem.style.top = newTop + 'px';
+        }
+      };
+      
+      document.onmouseup = () => {
+        if (isDragging) {
+          // 새 위치 저장
+          const itemIndex = desktopItems.findIndex(i => i.id === item.id);
+          if (itemIndex !== -1) {
+            desktopItems[itemIndex].x = parseInt(desktopItem.style.left);
+            desktopItems[itemIndex].y = parseInt(desktopItem.style.top);
+            saveDesktopItems();
+          }
+        }
+        isDragging = false;
+        document.onmousemove = null;
+        document.onmouseup = null;
+      };
+    }
+  };
+  
+  // 앱 드래그용 (UnderBar로 드래그)
   desktopItem.draggable = true;
   desktopItem.ondragstart = (e) => {
     e.dataTransfer.setData('text/plain', JSON.stringify(item));
@@ -617,6 +676,25 @@ function addToNotificationCenter(notification) {
   // 알림센터에 알림 추가 (나중에 구현될 함수)
 }
 
+function showNotificationCenter() {
+  clearTimeout(notificationCenterTimeout);
+  const notificationCenter = document.getElementById('notificationCenter');
+  if (notificationCenter) {
+    notificationCenter.classList.add('show');
+  } else {
+    createNotificationCenter();
+  }
+}
+
+function hideNotificationCenterDelayed() {
+  notificationCenterTimeout = setTimeout(() => {
+    const notificationCenter = document.getElementById('notificationCenter');
+    if (notificationCenter) {
+      notificationCenter.classList.remove('show');
+    }
+  }, 500);
+}
+
 let controlCenterTimeout;
 let notificationCenterTimeout;
 
@@ -691,67 +769,59 @@ function createControlCenter() {
 }
 
 function toggleWifi() {
-  const toggle = document.getElementById('wifiToggle');
-  const isActive = toggle.classList.contains('active');
+  const card = document.getElementById('wifiCard');
+  const isActive = card.classList.contains('active');
   
   if (isActive) {
-    toggle.classList.remove('active');
-    toggle.textContent = 'OFF';
+    card.classList.remove('active');
     showNotification('WiFi', 'WiFi가 비활성화되었습니다.');
   } else {
-    toggle.classList.add('active');
-    toggle.textContent = 'ON';
+    card.classList.add('active');
     showNotification('WiFi', 'WiFi가 활성화되었습니다.');
   }
 }
 
 function toggleBluetooth() {
-  const toggle = document.getElementById('bluetoothToggle');
-  const isActive = toggle.classList.contains('active');
+  const card = document.getElementById('bluetoothCard');
+  const isActive = card.classList.contains('active');
   
   if (isActive) {
-    toggle.classList.remove('active');
-    toggle.textContent = 'OFF';
+    card.classList.remove('active');
     showNotification('Bluetooth', 'Bluetooth가 비활성화되었습니다.');
   } else {
-    toggle.classList.add('active');
-    toggle.textContent = 'ON';
+    card.classList.add('active');
     showNotification('Bluetooth', 'Bluetooth가 활성화되었습니다.');
   }
 }
 
 function toggleFullscreen() {
-  const toggle = document.getElementById('fullscreenToggle');
+  const card = document.getElementById('fullscreenCard');
   
   if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen().then(() => {
-      toggle.classList.add('active');
-      toggle.textContent = 'ON';
+      card.classList.add('active');
       showNotification('전체화면', '전체화면 모드가 활성화되었습니다.');
     }).catch(() => {
       showNotification('전체화면', '전체화면 모드를 지원하지 않습니다.');
     });
   } else {
     document.exitFullscreen().then(() => {
-      toggle.classList.remove('active');
-      toggle.textContent = 'OFF';
+      card.classList.remove('active');
       showNotification('전체화면', '전체화면 모드가 비활성화되었습니다.');
     });
   }
 }
 
 function toggleDarkMode() {
-  const toggle = document.getElementById('darkmodeToggle');
-  const isActive = toggle.classList.contains('active');
+  const card = document.getElementById('darkmodeCard');
+  const isActive = card.classList.contains('active');
   
   if (isActive) {
-    toggle.classList.remove('active');
-    toggle.textContent = 'OFF';
+    card.classList.remove('active');
     document.body.style.filter = 'none';
     showNotification('다크모드', '다크모드가 비활성화되었습니다.');
   } else {
-    toggle.classList.add('active');
-    toggle.textContent = 'ON';
+    card.classList.add('active');
     document.body.style.filter = 'invert(1) hue-rotate(180deg)';
     showNotification('다크모드', '다크모드가 활성화되었습니다.');
   }

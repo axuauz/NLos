@@ -13,12 +13,14 @@ NEVER DELETER OR MOVE THIS FILE.
 </head>
 <body style="background-color:black">
 <!--Left-->
-<h2 id="clock" style="display: inline-block;
-    float: left;
-    margin-right: 1rem;
+<h2 id="clock" style="position: fixed;
+    top: 10px;
+    left: 20px;
+    margin: 0;
     font-weight: bold;
-  margin-block-start:0rem;
-  color:white;">0:0</h2>
+    color: white;
+    z-index: 1000;
+    font-size: 24px;">0:0</h2>
 <!--Right-->
 <div class="top-right-controls">
   <div class="control-hover-area" onmouseenter="showControlCenter()" onmouseleave="hideControlCenterDelayed()">
