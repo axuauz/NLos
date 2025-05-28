@@ -36,7 +36,7 @@ for(i=1;i<3000;i++){
 command_print=eval(command)
 function input(number){
 if(number==0){
-document.getElementById("information").innerHTML="<h2>"+NLosOSname+" BIOSsystem Command</h2>"+"\nCopyright © 2024 Naoul all rights reserved."
+document.getElementById("information").innerHTML="<h2>"+NLosOSname+" BIOSsystem Command</h2>"+"\n"+NLosSystemLicense;
 document.getElementById("input").innerHTML=window.location.host+"/NLos/BIOSsystem/command>"
 document.getElementById("command_result").innerHTML=command+">>"+command_print
 if(inputFunctionStop==0){setTimeout("input(1)",700)}

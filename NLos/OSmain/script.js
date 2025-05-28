@@ -8,7 +8,7 @@ NEVER DELETE OR MOVE THIS FILE.
 //추후 설정앱/설치앱 개발시 사용자가 지정가능
 if(GetCookie("OsSet")==null){
   //Auto
-  UnderBarAppIcon1="FileExplorer"
+  UnderBarAppIcon1="FileExplorer";
   OsSet=1;
   //
   var expire = new Date ();

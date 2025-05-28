@@ -5,7 +5,7 @@ System Javascript Function file
 Corrupting this file may cause problems with operating the OS.
 */
 function StartBoot(){
-  //document.documentElement.requestFullscreen();
+document.documentElement.requestFullscreen()
 document.body.innerHTML=null;
   NLos_IframeAll('/NLos/Boot/');
   document.title=NLosOSname
