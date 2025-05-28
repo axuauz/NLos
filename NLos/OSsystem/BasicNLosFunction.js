@@ -1,9 +1,19 @@
 /*
 New NLos Project(v.3 Alpha)
 Copyright © Naoul all rights reserved.
-System Javascript Function file
-Corrupting this file may cause problems with operating the OS.
+OS Basic Function File
+NEVER DELETE OR MOVE THIS FILE.
 */
+
+// SHA-512 암호화 함수
+async function sha512(str) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(str);
+  const hashBuffer = await crypto.subtle.digest('SHA-512', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  return hashHex;
+}
 function StartBoot(){
 document.documentElement.requestFullscreen()
 document.body.innerHTML=null;

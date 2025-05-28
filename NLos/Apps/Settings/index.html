@@ -109,6 +109,33 @@ body {
   </div>
 
   <div class="setting-group">
+    <div class="setting-title">사용자 프로필</div>
+    
+    <div class="setting-item">
+      <div class="setting-label">사용자 이름</div>
+      <div class="setting-control">
+        <input type="text" id="userName" placeholder="사용자 이름" maxlength="20">
+        <button class="btn" onclick="changeUserName()">변경</button>
+      </div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-label">프로필 아이콘</div>
+      <div class="setting-control">
+        <select id="userIconSelect" onchange="updateUserIconPreview()">
+          <option value="/NLos/file/admin.png">기본 아이콘</option>
+          <option value="/NLos/file/AppIcon/Settings.png">설정 아이콘</option>
+          <option value="/NLos/file/AppIcon/FileExplorer.png">폴더 아이콘</option>
+          <option value="/NLos/file/AppIcon/Calculator.png">계산기 아이콘</option>
+          <option value="/NLos/file/AppIcon/TextEditor.png">텍스트 아이콘</option>
+        </select>
+        <div class="app-icon-preview" id="userIconPreview"></div>
+        <button class="btn" onclick="changeUserIcon()">적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="setting-group">
     <div class="setting-title">보안 설정</div>
     
     <div class="setting-item">
@@ -230,6 +257,7 @@ body {
 window.onload = function() {
   loadCurrentSettings();
   updatePreview();
+  loadUserProfile();
 }
 
 function loadCurrentSettings() {
@@ -304,16 +332,19 @@ function resetSettings() {
   }
 }
 
-function changePassword() {
+async function changePassword() {
   const currentPassword = document.getElementById('currentPassword').value;
   const newPassword = document.getElementById('newPassword').value;
   
   try {
-    const savedPassword = parent.GetCookie('userPassword');
+    const savedPasswordHash = parent.GetCookie('userPassword');
     
-    if (savedPassword && savedPassword !== currentPassword) {
-      alert('현재 비밀번호가 일치하지 않습니다.');
-      return;
+    if (savedPasswordHash && currentPassword) {
+      const currentPasswordHash = await parent.sha512(currentPassword);
+      if (currentPasswordHash !== savedPasswordHash) {
+        alert('현재 비밀번호가 일치하지 않습니다.');
+        return;
+      }
     }
     
     if (newPassword.length < 4) {
@@ -321,9 +352,10 @@ function changePassword() {
       return;
     }
     
+    const newPasswordHash = await parent.sha512(newPassword);
     const expire = new Date();
     expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
-    parent.SetCookie('userPassword', newPassword, expire);
+    parent.SetCookie('userPassword', newPasswordHash, expire);
     
     document.getElementById('currentPassword').value = '';
     document.getElementById('newPassword').value = '';
@@ -331,6 +363,63 @@ function changePassword() {
     alert('비밀번호가 성공적으로 변경되었습니다.');
   } catch(e) {
     alert('비밀번호 변경 중 오류가 발생했습니다.');
+  }
+}
+
+function loadUserProfile() {
+  try {
+    const userName = parent.GetCookie('userName') || 'ADMIN';
+    const userIcon = parent.GetCookie('userIcon') || '/NLos/file/admin.png';
+    
+    document.getElementById('userName').value = userName;
+    document.getElementById('userIconSelect').value = userIcon;
+    updateUserIconPreview();
+  } catch(e) {
+    console.log('사용자 프로필 로드 실패');
+  }
+}
+
+function updateUserIconPreview() {
+  const selectedIcon = document.getElementById('userIconSelect').value;
+  const preview = document.getElementById('userIconPreview');
+  preview.style.backgroundImage = `url('${selectedIcon}')`;
+}
+
+function changeUserName() {
+  const newUserName = document.getElementById('userName').value.trim();
+  
+  if (!newUserName) {
+    alert('사용자 이름을 입력해주세요.');
+    return;
+  }
+  
+  if (newUserName.length > 20) {
+    alert('사용자 이름은 20자 이하로 입력해주세요.');
+    return;
+  }
+  
+  try {
+    const expire = new Date();
+    expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
+    parent.SetCookie('userName', newUserName, expire);
+    
+    alert('사용자 이름이 변경되었습니다.');
+  } catch(e) {
+    alert('사용자 이름 변경 중 오류가 발생했습니다.');
+  }
+}
+
+function changeUserIcon() {
+  const selectedIcon = document.getElementById('userIconSelect').value;
+  
+  try {
+    const expire = new Date();
+    expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
+    parent.SetCookie('userIcon', selectedIcon, expire);
+    
+    alert('프로필 아이콘이 변경되었습니다.');
+  } catch(e) {
+    alert('프로필 아이콘 변경 중 오류가 발생했습니다.');
   }
 }
 

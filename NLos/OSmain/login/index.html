@@ -1,3 +1,4 @@
+
 <!--
 New NLos Project(v.3 Alpha)
 Copyright © Naoul all rights reserved.
@@ -11,29 +12,50 @@ NEVER DELETER OR MOVE THIS FILE.
 <script src="/NLos/OSsystem/BasicNLosFunction.js"></script>
 <link href="/NLos/OSmain/login/style.css" type="text/css" rel="stylesheet">
 </head>
-<body style="background-color:black;" onclick="login()">
+<body style="background-color:black;">
 <div style="color:white;text-align:center;float: none;text-align: center;width: 100;margin: 30;padding: 20px;">
 <h1 style="font-size:80px;color:white" id='clock'>00:00<h6 style="font-size:20px" id="date">0/0</h6></h1>
+
 <div id="account">
-  <img src="/NLos/file/admin.png" width="150px" style="opacity:1.0;">
+  <img id="userIcon" src="/NLos/file/admin.png" width="150px" style="opacity:1.0;">
 </div>
 <br>
-<h1 id="account-name" style="font-zie:100px;display:none;">ADMIN</h1>
-<div id="welcome" style="display:none;"><h6 style="font-size:20px;"><div class="loader loader--style3" title="2">
-  <svg version="1.1" id="loader-1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-     width="23px" height="23px" viewBox="0 0 50 50" style="enable-background:new 0 0 50 50;" xml:space="preserve">
-  <path fill="#000" d="M43.935,25.145c0-10.318-8.364-18.683-18.683-18.683c-10.318,0-18.683,8.365-18.683,18.683h4.068c0-8.071,6.543-14.615,14.615-14.615c8.072,0,14.615,6.543,14.615,14.615H43.935z">
-    <animateTransform attributeType="xml"
-      attributeName="transform"
-      type="rotate"
-      from="0 25 25"
-      to="360 25 25"
-      dur="0.6s"
-      repeatCount="indefinite"/>
-    </path>
-  </svg>
-</div>ADMIN님 환영합니다.</h6></div>
-<footer style="opacity:1.0;" class="footer"><h3 style="color:white"><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>화면을 밀거나 눌러서 암호를 입력하세요.</h6></footer>
+<h1 id="account-name" style="font-size:40px;display:none;">ADMIN</h1>
+
+<div id="login-form" style="display:none;">
+  <div class="password-container">
+    <input type="password" id="passwordInput" placeholder="비밀번호를 입력하세요" maxlength="20">
+    <button id="loginBtn" onclick="attemptLogin()">로그인</button>
+  </div>
+  <div id="error-message" style="color: #ff4444; margin-top: 10px; display: none;"></div>
+</div>
+
+<div id="welcome" style="display:none;">
+  <h6 style="font-size:20px;">
+    <div class="loader loader--style3" title="2">
+      <svg version="1.1" id="loader-1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+         width="23px" height="23px" viewBox="0 0 50 50" style="enable-background:new 0 0 50 50;" xml:space="preserve">
+      <path fill="#000" d="M43.935,25.145c0-10.318-8.364-18.683-18.683-18.683c-10.318,0-18.683,8.365-18.683,18.683h4.068c0-8.071,6.543-14.615,14.615-14.615c8.072,0,14.615,6.543,14.615,14.615H43.935z">
+        <animateTransform attributeType="xml"
+          attributeName="transform"
+          type="rotate"
+          from="0 25 25"
+          to="360 25 25"
+          dur="0.6s"
+          repeatCount="indefinite"/>
+        </path>
+      </svg>
+    </div>
+    <span id="welcome-text">ADMIN님 환영합니다.</span>
+  </h6>
+</div>
+
+<footer style="opacity:1.0;" class="footer">
+  <h3 style="color:white" id="login-instruction">
+    <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+    화면을 밀거나 눌러서 로그인하세요.
+  </h3>
+</footer>
 </div>
 <script src="/NLos/OSmain/login/script.js"></script>
 </body>

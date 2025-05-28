@@ -30,6 +30,70 @@ footer{
   display:none;
 }
 /*///////////////////*/
+
+.password-container {
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+#passwordInput {
+  padding: 15px 20px;
+  font-size: 18px;
+  border: 2px solid #666;
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  text-align: center;
+  width: 300px;
+  backdrop-filter: blur(10px);
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+#passwordInput:focus {
+  border-color: #B19CD9;
+  box-shadow: 0 0 15px rgba(177, 156, 217, 0.5);
+}
+
+#passwordInput::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+#loginBtn {
+  padding: 12px 30px;
+  font-size: 16px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(45deg, #B19CD9, #9975c4);
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: bold;
+}
+
+#loginBtn:hover {
+  background: linear-gradient(45deg, #9975c4, #7a5ca8);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(177, 156, 217, 0.4);
+}
+
+#loginBtn:active {
+  transform: translateY(0);
+}
+
+.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+/*///////////////////*/
 .loader{
   margin: 0 0 2em;
   height: 0;
