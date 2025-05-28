@@ -25,7 +25,7 @@ hour = time.getHours();
 minutes = time.getMinutes();
 seconds = time.getSeconds();
 Month = time.getMonth();
-Date = time.getDate()
+dayOfMonth = time.getDate()
 var week = new Array('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday');
 
 function ClockUpdate(){         
@@ -39,8 +39,8 @@ setTimeout("if(StopClock==0){ClockUpdate()}",500)
 function DateUpdate(){
 time=new Date()
 Month = time.getMonth();
-Date = time.getDate()
-document.getElementById("date").innerHTML=week[time.getDay()]+", "+(Month+1)+"/"+Date
+dayOfMonth = time.getDate()
+document.getElementById("date").innerHTML=week[time.getDay()]+", "+(Month+1)+"/"+dayOfMonth
 setTimeout("if(StopClock==0){DateUpdate()}",500)
 }
 
