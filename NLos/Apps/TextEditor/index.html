@@ -204,3 +204,230 @@ updateStatusBar();
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html>
+<head>
+<title>텍스트 에디터</title>
+<style>
+body {
+  font-family: 'Nanum Gothic Coding', monospace;
+  margin: 0;
+  padding: 0;
+  background: #f5f5f5;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  background: linear-gradient(135deg, #B19CD9, #9975c4);
+  color: white;
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.toolbar button {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.toolbar button:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+.toolbar input[type="text"] {
+  background: rgba(255,255,255,0.9);
+  border: none;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-size: 14px;
+  outline: none;
+  width: 200px;
+}
+
+.editor-container {
+  flex: 1;
+  padding: 0;
+  background: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 20px;
+  font-family: 'Nanum Gothic Coding', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.status-bar {
+  background: #333;
+  color: white;
+  padding: 5px 15px;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button onclick="newFile()">📄 새 파일</button>
+  <button onclick="openFile()">📁 열기</button>
+  <button onclick="saveFile()">💾 저장</button>
+  <input type="text" id="fileName" placeholder="파일명.txt" value="untitled.txt">
+  <button onclick="toggleWordWrap()">🔄 줄바꿈</button>
+  <button onclick="findText()">🔍 찾기</button>
+</div>
+
+<div class="editor-container">
+  <textarea class="editor" id="editor" placeholder="여기에 텍스트를 입력하세요..."></textarea>
+</div>
+
+<div class="status-bar">
+  <span id="status">준비</span>
+  <span id="charCount">글자 수: 0</span>
+</div>
+
+<script>
+const editor = document.getElementById('editor');
+const fileNameInput = document.getElementById('fileName');
+const statusElement = document.getElementById('status');
+const charCountElement = document.getElementById('charCount');
+
+let currentFile = null;
+let isModified = false;
+
+// 글자 수 업데이트
+editor.addEventListener('input', function() {
+  const text = editor.value;
+  charCountElement.textContent = `글자 수: ${text.length}`;
+  
+  if (!isModified) {
+    isModified = true;
+    updateStatus('수정됨');
+  }
+});
+
+// 외부에서 파일 열기 (FileExplorer에서 호출)
+window.addEventListener('message', function(event) {
+  if (event.data && event.data.type === 'openFile') {
+    editor.value = event.data.content || '';
+    fileNameInput.value = event.data.fileName || 'untitled.txt';
+    editor.readOnly = event.data.readOnly || false;
+    
+    if (event.data.readOnly) {
+      updateStatus('읽기 전용');
+      editor.style.backgroundColor = '#f8f8f8';
+    } else {
+      updateStatus('파일 열림');
+      editor.style.backgroundColor = 'white';
+    }
+    
+    isModified = false;
+  }
+});
+
+function newFile() {
+  if (isModified && !confirm('저장하지 않은 내용이 있습니다. 계속하시겠습니까?')) {
+    return;
+  }
+  
+  editor.value = '';
+  fileNameInput.value = 'untitled.txt';
+  currentFile = null;
+  isModified = false;
+  editor.readOnly = false;
+  editor.style.backgroundColor = 'white';
+  updateStatus('새 파일');
+}
+
+function openFile() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.txt,.md,.js,.css,.html,.json';
+  
+  input.onchange = function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        editor.value = e.target.result;
+        fileNameInput.value = file.name;
+        currentFile = file;
+        isModified = false;
+        updateStatus('파일 열림');
+      };
+      reader.readAsText(file);
+    }
+  };
+  
+  input.click();
+}
+
+function saveFile() {
+  const content = editor.value;
+  const fileName = fileNameInput.value || 'untitled.txt';
+  
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  
+  URL.revokeObjectURL(url);
+  
+  isModified = false;
+  updateStatus('저장됨');
+}
+
+function toggleWordWrap() {
+  if (editor.style.whiteSpace === 'nowrap') {
+    editor.style.whiteSpace = 'pre-wrap';
+    updateStatus('줄바꿈 활성화');
+  } else {
+    editor.style.whiteSpace = 'nowrap';
+    updateStatus('줄바꿈 비활성화');
+  }
+}
+
+function findText() {
+  const searchText = prompt('찾을 텍스트를 입력하세요:');
+  if (searchText) {
+    const content = editor.value;
+    const index = content.indexOf(searchText);
+    
+    if (index !== -1) {
+      editor.focus();
+      editor.setSelectionRange(index, index + searchText.length);
+      updateStatus(`"${searchText}" 찾음`);
+    } else {
+      updateStatus(`"${searchText}" 찾을 수 없음`);
+    }
+  }
+}
+
+function updateStatus(message) {
+  statusElement.textContent = message;
+}
+
+// 초기 상태
+updateStatus('준비');
+charCountElement.textContent = '글자 수: 0';
+</script>
+</body>
+</html>

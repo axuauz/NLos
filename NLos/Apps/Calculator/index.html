@@ -189,3 +189,186 @@ document.addEventListener('keydown', function(event) {
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html>
+<head>
+<title>계산기</title>
+<style>
+body {
+  font-family: 'Nanum Gothic Coding', monospace;
+  margin: 0;
+  padding: 20px;
+  background: #f5f5f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.calculator {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  width: 300px;
+}
+
+.display {
+  background: #333;
+  color: white;
+  font-size: 24px;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: right;
+  margin-bottom: 20px;
+  min-height: 40px;
+  word-wrap: break-word;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.btn {
+  padding: 20px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.btn.number {
+  background: #e0e0e0;
+  color: #333;
+}
+
+.btn.operator {
+  background: #B19CD9;
+  color: white;
+}
+
+.btn.equals {
+  background: #4CAF50;
+  color: white;
+}
+
+.btn.clear {
+  background: #ff4444;
+  color: white;
+}
+</style>
+</head>
+<body>
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <button class="btn clear" onclick="clearDisplay()">C</button>
+    <button class="btn clear" onclick="clearEntry()">CE</button>
+    <button class="btn operator" onclick="inputOperator('/')">/</button>
+    <button class="btn operator" onclick="inputOperator('*')">×</button>
+    
+    <button class="btn number" onclick="inputNumber('7')">7</button>
+    <button class="btn number" onclick="inputNumber('8')">8</button>
+    <button class="btn number" onclick="inputNumber('9')">9</button>
+    <button class="btn operator" onclick="inputOperator('-')">-</button>
+    
+    <button class="btn number" onclick="inputNumber('4')">4</button>
+    <button class="btn number" onclick="inputNumber('5')">5</button>
+    <button class="btn number" onclick="inputNumber('6')">6</button>
+    <button class="btn operator" onclick="inputOperator('+')">+</button>
+    
+    <button class="btn number" onclick="inputNumber('1')">1</button>
+    <button class="btn number" onclick="inputNumber('2')">2</button>
+    <button class="btn number" onclick="inputNumber('3')">3</button>
+    <button class="btn equals" onclick="calculate()" rowspan="2">=</button>
+    
+    <button class="btn number" onclick="inputNumber('0')" style="grid-column: span 2;">0</button>
+    <button class="btn number" onclick="inputNumber('.')">.</button>
+  </div>
+</div>
+
+<script>
+let display = document.getElementById('display');
+let currentInput = '0';
+let operator = null;
+let previousInput = null;
+let waitingForNewInput = false;
+
+function updateDisplay() {
+  display.textContent = currentInput;
+}
+
+function inputNumber(num) {
+  if (waitingForNewInput) {
+    currentInput = num;
+    waitingForNewInput = false;
+  } else {
+    currentInput = currentInput === '0' ? num : currentInput + num;
+  }
+  updateDisplay();
+}
+
+function inputOperator(op) {
+  if (operator && !waitingForNewInput) {
+    calculate();
+  }
+  
+  previousInput = currentInput;
+  operator = op;
+  waitingForNewInput = true;
+}
+
+function calculate() {
+  if (operator && previousInput !== null && !waitingForNewInput) {
+    const prev = parseFloat(previousInput);
+    const current = parseFloat(currentInput);
+    
+    switch (operator) {
+      case '+':
+        currentInput = (prev + current).toString();
+        break;
+      case '-':
+        currentInput = (prev - current).toString();
+        break;
+      case '*':
+        currentInput = (prev * current).toString();
+        break;
+      case '/':
+        if (current === 0) {
+          currentInput = 'Error';
+        } else {
+          currentInput = (prev / current).toString();
+        }
+        break;
+    }
+    
+    operator = null;
+    previousInput = null;
+    waitingForNewInput = true;
+    updateDisplay();
+  }
+}
+
+function clearDisplay() {
+  currentInput = '0';
+  operator = null;
+  previousInput = null;
+  waitingForNewInput = false;
+  updateDisplay();
+}
+
+function clearEntry() {
+  currentInput = '0';
+  updateDisplay();
+}
+</script>
+</body>
+</html>

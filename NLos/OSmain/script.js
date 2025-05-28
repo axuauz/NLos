@@ -11,12 +11,12 @@ if(GetCookie("OsSet")==null){
   //Auto - 기본 앱들 설정
   var expire = new Date ();
   expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
-  
+
   // 기본 앱들을 UnderBar에 설정
   defaultApps.forEach((app, index) => {
     SetCookie(`UnderBarAppIcon${index + 1}`, app, expire);
   });
-  
+
   SetCookie("OsSet", 1, expire);
 } else {
   // 기본 앱들이 누락되었는지 확인하고 복원
@@ -26,14 +26,14 @@ if(GetCookie("OsSet")==null){
 function ensureDefaultApps() {
   const expire = new Date();
   expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
-  
+
   // 현재 설치된 앱들 확인
   let installedApps = [];
   for (let i = 1; i <= 10; i++) {
     const app = GetCookie(`UnderBarAppIcon${i}`);
     if (app) installedApps.push(app);
   }
-  
+
   // 기본 앱들이 누락되었으면 추가
   defaultApps.forEach(app => {
     if (!installedApps.includes(app)) {
@@ -133,11 +133,11 @@ setTimeout("NetworkInformationRecheck()",500)
 NetworkInformationRecheck();
 function loadAllUnderBarApps() {
   const underBar = document.getElementById('UnderBar');
-  
+
   // 기존 동적 아이콘들 제거 (Settings 아이콘은 유지)
   const existingIcons = underBar.querySelectorAll('.app-icon:not(#SettingsIcon)');
   existingIcons.forEach(icon => icon.remove());
-  
+
   // 설치된 모든 앱 로드
   const installedApps = [];
   for (let i = 1; i <= 10; i++) {
@@ -146,7 +146,7 @@ function loadAllUnderBarApps() {
       installedApps.push({ slot: i, app: app });
     }
   }
-  
+
   // 앱 아이콘들 생성
   installedApps.forEach(({ slot, app }) => {
     const appIcon = document.createElement('div');
@@ -155,7 +155,7 @@ function loadAllUnderBarApps() {
     appIcon.title = app;
     appIcon.style.backgroundImage = `url('/NLos/file/AppIcon/${app}.png')`;
     appIcon.onclick = function() { OpenApp(app); };
-    
+
     // 드래그 가능하게 만들기
     appIcon.draggable = true;
     appIcon.ondragstart = (e) => {
@@ -166,7 +166,7 @@ function loadAllUnderBarApps() {
         fromUnderBar: true
       }));
     };
-    
+
     // Settings 아이콘 앞에 삽입
     const settingsIcon = document.getElementById('SettingsIcon');
     underBar.insertBefore(appIcon, settingsIcon);
@@ -195,12 +195,12 @@ function OpenApp(appName) {
   appWindow.id = "app_" + appName;
   appWindow.className = "app-window";
   appWindow.style.zIndex = ++zIndexCounter;
-  
+
   // 랜덤 위치 설정 (겹치지 않게)
   const offset = openApps.length * 30;
   appWindow.style.top = (10 + offset) + "%";
   appWindow.style.left = (10 + offset) + "%";
-  
+
   appWindow.innerHTML = `
     <div class="app-titlebar" onmousedown="startDrag(event, '${appName}')">
       <span class="app-title">${appName}</span>
@@ -214,32 +214,32 @@ function OpenApp(appName) {
       <iframe src="/NLos/Apps/${appName}/index.html" width="100%" height="100%" frameborder="0"></iframe>
     </div>
   `;
-  
+
   // 버튼 이벤트 추가
   const minimizeBtn = appWindow.querySelector('.minimize-btn');
   const maximizeBtn = appWindow.querySelector('.maximize-btn');
   const closeBtn = appWindow.querySelector('.close-btn');
-  
+
   minimizeBtn.onclick = (e) => {
     e.stopPropagation();
     minimizeApp(appName);
   };
-  
+
   maximizeBtn.onclick = (e) => {
     e.stopPropagation();
     maximizeApp(appName);
   };
-  
+
   closeBtn.onclick = (e) => {
     e.stopPropagation();
     CloseApp(appName);
   };
-  
+
   // 클릭 시 앞으로 가져오기
   appWindow.onclick = function() {
     bringToFront(appWindow);
   };
-  
+
   document.body.appendChild(appWindow);
   openApps.push(appName);
 }
@@ -278,21 +278,21 @@ function bringToFront(appWindow) {
 function startDrag(event, appName) {
   event.preventDefault();
   const appWindow = document.getElementById("app_" + appName);
-  
+
   // 최대화된 상태에서는 드래그 불가
   if (appWindow.classList.contains('maximized')) {
     return;
   }
-  
+
   dragState.isDragging = true;
   dragState.currentApp = appWindow;
-  
+
   const rect = appWindow.getBoundingClientRect();
   dragState.offsetX = event.clientX - rect.left;
   dragState.offsetY = event.clientY - rect.top;
-  
+
   bringToFront(appWindow);
-  
+
   document.addEventListener('mousemove', drag);
   document.addEventListener('mouseup', stopDrag);
 }
@@ -300,19 +300,19 @@ function startDrag(event, appName) {
 // 드래그 중
 function drag(event) {
   if (!dragState.isDragging || !dragState.currentApp) return;
-  
+
   event.preventDefault();
-  
+
   const newX = event.clientX - dragState.offsetX;
   const newY = event.clientY - dragState.offsetY;
-  
+
   // 화면 경계 확인
   const maxX = window.innerWidth - dragState.currentApp.offsetWidth;
   const maxY = window.innerHeight - dragState.currentApp.offsetHeight;
-  
+
   const constrainedX = Math.max(0, Math.min(newX, maxX));
   const constrainedY = Math.max(0, Math.min(newY, maxY));
-  
+
   dragState.currentApp.style.left = constrainedX + 'px';
   dragState.currentApp.style.top = constrainedY + 'px';
 }
@@ -321,7 +321,7 @@ function drag(event) {
 function stopDrag() {
   dragState.isDragging = false;
   dragState.currentApp = null;
-  
+
   document.removeEventListener('mousemove', drag);
   document.removeEventListener('mouseup', stopDrag);
 }
@@ -360,7 +360,7 @@ function saveDesktopItems() {
 function renderDesktopItems() {
   // 기존 데스크톱 아이템 제거
   document.querySelectorAll('.desktop-item').forEach(item => item.remove());
-  
+
   desktopItems.forEach(item => {
     createDesktopItem(item);
   });
@@ -372,7 +372,7 @@ function createDesktopItem(item) {
   desktopItem.style.left = item.x + 'px';
   desktopItem.style.top = item.y + 'px';
   desktopItem.setAttribute('data-item-id', item.id);
-  
+
   if (item.type === 'file') {
     desktopItem.innerHTML = `
       <div class="desktop-icon file-icon">📄</div>
@@ -386,11 +386,11 @@ function createDesktopItem(item) {
     `;
     desktopItem.ondblclick = () => openDesktopFolder(item);
   }
-  
+
   // 드래그 가능하게 만들기 (위치 변경용)
   let isDragging = false;
   let startX, startY, initialLeft, initialTop;
-  
+
   desktopItem.onmousedown = (e) => {
     if (e.detail === 1) { // 단일 클릭
       isDragging = true;
@@ -398,7 +398,7 @@ function createDesktopItem(item) {
       startY = e.clientY;
       initialLeft = parseInt(desktopItem.style.left);
       initialTop = parseInt(desktopItem.style.top);
-      
+
       document.onmousemove = (e) => {
         if (isDragging) {
           const newLeft = initialLeft + (e.clientX - startX);
@@ -407,7 +407,7 @@ function createDesktopItem(item) {
           desktopItem.style.top = newTop + 'px';
         }
       };
-      
+
       document.onmouseup = () => {
         if (isDragging) {
           // 새 위치 저장
@@ -424,19 +424,19 @@ function createDesktopItem(item) {
       };
     }
   };
-  
+
   // 앱 드래그용 (UnderBar로 드래그)
   desktopItem.draggable = true;
   desktopItem.ondragstart = (e) => {
     e.dataTransfer.setData('text/plain', JSON.stringify(item));
   };
-  
+
   // 우클릭 메뉴
   desktopItem.oncontextmenu = (e) => {
     e.preventDefault();
     showDesktopItemContextMenu(e, item);
   };
-  
+
   document.body.appendChild(desktopItem);
 }
 
@@ -455,16 +455,16 @@ function showDesktopContextMenu(e) {
   contextMenu.className = 'desktop-context-menu';
   contextMenu.style.left = e.clientX + 'px';
   contextMenu.style.top = e.clientY + 'px';
-  
+
   contextMenu.innerHTML = `
     <div class="context-menu-item" onclick="createNewFolder(${e.clientX}, ${e.clientY})">📁 새 폴더</div>
     <div class="context-menu-item" onclick="createNewFile(${e.clientX}, ${e.clientY})">📄 새 파일</div>
     <div class="context-menu-separator"></div>
     <div class="context-menu-item" onclick="refreshDesktop()">🔄 새로고침</div>
   `;
-  
+
   document.body.appendChild(contextMenu);
-  
+
   // 클릭 시 메뉴 제거
   setTimeout(() => {
     document.addEventListener('click', function removeMenu() {
@@ -485,7 +485,7 @@ function createNewFolder(x, y) {
       y: y,
       contents: []
     };
-    
+
     desktopItems.push(newFolder);
     saveDesktopItems();
     createDesktopItem(newFolder);
@@ -504,7 +504,7 @@ function createNewFile(x, y) {
       y: y,
       content: ''
     };
-    
+
     desktopItems.push(newFile);
     saveDesktopItems();
     createDesktopItem(newFile);
@@ -516,14 +516,14 @@ function setupDesktopDropZone() {
   document.body.ondragover = (e) => {
     e.preventDefault();
   };
-  
+
   document.body.ondrop = (e) => {
     e.preventDefault();
     const data = e.dataTransfer.getData('text/plain');
-    
+
     try {
       const item = JSON.parse(data);
-      
+
       // 파일만 바탕화면에 추가 가능
       if (item.type === 'file' || item.type === 'folder') {
         addFileToDesktop(item, e.clientX, e.clientY);
@@ -545,7 +545,7 @@ function addFileToDesktop(file, x, y) {
     y: y,
     content: file.content || ''
   };
-  
+
   desktopItems.push(desktopFile);
   saveDesktopItems();
   createDesktopItem(desktopFile);
@@ -575,7 +575,7 @@ function addNewAppIcon(slotNumber, appId) {
   newIcon.title = appId;
   newIcon.style.backgroundImage = `url('/NLos/file/AppIcon/${appId}.png')`;
   newIcon.onclick = function() { OpenApp(appId); };
-  
+
   // 드래그 가능하게 만들기
   newIcon.draggable = true;
   newIcon.ondragstart = (e) => {
@@ -586,7 +586,7 @@ function addNewAppIcon(slotNumber, appId) {
       fromUnderBar: true
     }));
   };
-  
+
   // Settings 아이콘 앞에 삽입
   const settingsIcon = document.getElementById('SettingsIcon');
   underBar.insertBefore(newIcon, settingsIcon);
@@ -595,25 +595,25 @@ function addNewAppIcon(slotNumber, appId) {
 // UnderBar 드래그 앤 드롭 설정
 function setupUnderBarDragDrop() {
   const underBar = document.getElementById('UnderBar');
-  
+
   underBar.ondragover = (e) => {
     e.preventDefault();
     underBar.classList.add('drag-over');
   };
-  
+
   underBar.ondragleave = (e) => {
     if (!underBar.contains(e.relatedTarget)) {
       underBar.classList.remove('drag-over');
     }
   };
-  
+
   underBar.ondrop = (e) => {
     e.preventDefault();
     underBar.classList.remove('drag-over');
-    
+
     try {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-      
+
       if (data.type === 'app' && !data.fromUnderBar) {
         addAppToUnderBar(data);
       }
@@ -621,7 +621,7 @@ function setupUnderBarDragDrop() {
       console.error('UnderBar 드롭 처리 오류:', error);
     }
   };
-  
+
   // 기존 아이콘들도 드래그 가능하게 만들기
   const existingIcons = underBar.querySelectorAll('.app-icon');
   existingIcons.forEach(icon => {
@@ -647,16 +647,16 @@ function addAppToUnderBar(app) {
     showNotification('UnderBar', '더 이상 앱을 추가할 수 없습니다. (최대 10개)');
     return;
   }
-  
+
   // 쿠키에 저장
   const slotName = `UnderBarAppIcon${slotNumber}`;
   const expire = new Date();
   expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
   SetCookie(slotName, app.id, expire);
-  
+
   // 아이콘 추가
   addNewAppIcon(slotNumber, app.id);
-  
+
   showNotification('UnderBar', `${app.name}이(가) UnderBar에 추가되었습니다.`);
 }
 
@@ -690,15 +690,15 @@ function showNotification(title, message, type = 'info') {
     type: type,
     timestamp: new Date()
   };
-  
+
   notifications.unshift(notification);
-  
+
   // 알림 표시
   displayNotification(notification);
-  
+
   // 알림센터에 추가
   addToNotificationCenter(notification);
-  
+
   // 5초 후 자동 제거
   setTimeout(() => {
     removeNotificationDisplay(notification.id);
@@ -717,9 +717,9 @@ function displayNotification(notification) {
     <div class="notification-message">${notification.message}</div>
     <div class="notification-time">${notification.timestamp.toLocaleTimeString()}</div>
   `;
-  
+
   document.body.appendChild(notificationEl);
-  
+
   // 애니메이션 효과
   setTimeout(() => {
     notificationEl.classList.add('show');
@@ -795,7 +795,7 @@ function createControlCenter() {
   const controlCenter = document.createElement('div');
   controlCenter.id = 'controlCenter';
   controlCenter.className = 'control-center';
-  
+
   controlCenter.innerHTML = `
     <h3>제어센터</h3>
     <div class="control-grid">
@@ -821,11 +821,11 @@ function createControlCenter() {
       <input type="range" min="0" max="100" value="50" id="volumeSlider" onchange="changeVolume(this.value)" class="control-slider">
     </div>
   `;
-  
+
   // 마우스 호버 이벤트 추가
   controlCenter.onmouseenter = () => clearTimeout(controlCenterTimeout);
   controlCenter.onmouseleave = hideControlCenterDelayed;
-  
+
   document.body.appendChild(controlCenter);
   setTimeout(() => {
     controlCenter.classList.add('show');
@@ -835,7 +835,7 @@ function createControlCenter() {
 function toggleWifi() {
   const card = document.getElementById('wifiCard');
   const isActive = card.classList.contains('active');
-  
+
   if (isActive) {
     card.classList.remove('active');
     showNotification('WiFi', 'WiFi가 비활성화되었습니다.');
@@ -848,7 +848,7 @@ function toggleWifi() {
 function toggleBluetooth() {
   const card = document.getElementById('bluetoothCard');
   const isActive = card.classList.contains('active');
-  
+
   if (isActive) {
     card.classList.remove('active');
     showNotification('Bluetooth', 'Bluetooth가 비활성화되었습니다.');
@@ -860,7 +860,7 @@ function toggleBluetooth() {
 
 function toggleFullscreen() {
   const card = document.getElementById('fullscreenCard');
-  
+
   if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen().then(() => {
       card.classList.add('active');
@@ -879,7 +879,7 @@ function toggleFullscreen() {
 function toggleDarkMode() {
   const card = document.getElementById('darkmodeCard');
   const isActive = card.classList.contains('active');
-  
+
   if (isActive) {
     card.classList.remove('active');
     document.body.style.filter = 'none';
@@ -908,9 +908,9 @@ function createNotificationCenter() {
   const notificationCenter = document.createElement('div');
   notificationCenter.id = 'notificationCenter';
   notificationCenter.className = 'notification-center';
-  
+
   updateNotificationCenter(notificationCenter);
-  
+
   document.body.appendChild(notificationCenter);
   setTimeout(() => {
     notificationCenter.classList.add('show');
@@ -924,7 +924,7 @@ function updateNotificationCenter(center) {
       <button class="clear-all-btn" onclick="clearAllNotifications()">모두 지우기</button>
     </div>
   `;
-  
+
   if (notifications.length === 0) {
     content += '<p style="text-align: center; color: #666; margin: 20px 0;">알림이 없습니다.</p>';
   } else {
@@ -941,7 +941,7 @@ function updateNotificationCenter(center) {
       `;
     });
   }
-  
+
   center.innerHTML = content;
 }
 

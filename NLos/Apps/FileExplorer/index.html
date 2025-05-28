@@ -401,15 +401,7 @@ const fileSystem = {
       'Apps': {
         type: 'folder',
         readOnly: true,
-        children: {
-          'AppStore': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'AppStore HTML content...', readOnly: true } } },
-          'FileExplorer': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'FileExplorer HTML content...', readOnly: true } } },
-          'Settings': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'Settings HTML content...', readOnly: true } } },
-          'Calculator': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'Calculator HTML content...', readOnly: true } } },
-          'Terminal': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'Terminal HTML content...', readOnly: true } } },
-          'NLCode': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'NLCode HTML content...', readOnly: true } } },
-          'TextEditor': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'TextEditor HTML content...', readOnly: true } } }
-        }
+        children: {}
       },
       'OSmain': {
         type: 'folder',
@@ -429,6 +421,55 @@ const fileSystem = {
           }
         }
       },
+      'OSsystem': {
+        type: 'folder',
+        readOnly: true,
+        children: {
+          'BasicNLosFunction.js': { type: 'file', content: 'Basic NLos Functions...', readOnly: true },
+          'BasicNLosSet.js': { type: 'file', content: 'Basic NLos Settings...', readOnly: true },
+          'index-style.css': { type: 'file', content: 'Index styles...', readOnly: true },
+          '404-style.css': { type: 'file', content: '404 styles...', readOnly: true }
+        }
+      },
+      'BIOSsystem': {
+        type: 'folder',
+        readOnly: true,
+        children: {
+          'command': {
+            type: 'folder',
+            readOnly: true,
+            children: {
+              'index.html': { type: 'file', content: 'BIOS Command HTML...', readOnly: true },
+              'script.js': { type: 'file', content: 'BIOS Command JavaScript...', readOnly: true },
+              'style.css': { type: 'file', content: 'BIOS Command CSS...', readOnly: true }
+            }
+          }
+        }
+      },
+      'Boot': {
+        type: 'folder',
+        readOnly: true,
+        children: {
+          'index.html': { type: 'file', content: 'Boot HTML...', readOnly: true },
+          'script.js': { type: 'file', content: 'Boot JavaScript...', readOnly: true },
+          'style.css': { type: 'file', content: 'Boot CSS...', readOnly: true }
+        }
+      },
+      'Errors': {
+        type: 'folder',
+        readOnly: true,
+        children: {
+          '404': {
+            type: 'folder',
+            readOnly: true,
+            children: {
+              'index.html': { type: 'file', content: '404 HTML...', readOnly: true },
+              'script.js': { type: 'file', content: '404 JavaScript...', readOnly: true },
+              'style.css': { type: 'file', content: '404 CSS...', readOnly: true }
+            }
+          }
+        }
+      },
       'file': {
         type: 'folder',
         readOnly: true,
@@ -439,7 +480,12 @@ const fileSystem = {
             children: {
               'AppStore.png': { type: 'file', content: 'Binary image data', readOnly: true },
               'Settings.png': { type: 'file', content: 'Binary image data', readOnly: true },
-              'Calculator.png': { type: 'file', content: 'Binary image data', readOnly: true }
+              'Calculator.png': { type: 'file', content: 'Binary image data', readOnly: true },
+              'FileExplorer.png': { type: 'file', content: 'Binary image data', readOnly: true },
+              'Terminal.png': { type: 'file', content: 'Binary image data', readOnly: true },
+              'NLCode.png': { type: 'file', content: 'Binary image data', readOnly: true },
+              'TextEditor.png': { type: 'file', content: 'Binary image data', readOnly: true },
+              'Maps.png': { type: 'file', content: 'Binary image data', readOnly: true }
             }
           },
           'OSbackground': {
@@ -447,9 +493,25 @@ const fileSystem = {
             readOnly: true,
             children: {
               '0.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
-              '1.jpg': { type: 'file', content: 'Binary image data', readOnly: true }
+              '1.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '2.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '3.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '4.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '5.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '6.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '7.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '8.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '9.jpg': { type: 'file', content: 'Binary image data', readOnly: true }
             }
-          }
+          },
+          'NoNetwork.png': { type: 'file', content: 'Binary image data', readOnly: true },
+          'admin.png': { type: 'file', content: 'Binary image data', readOnly: true },
+          'data.png': { type: 'file', content: 'Binary image data', readOnly: true },
+          'font.ttf': { type: 'file', content: 'Binary font data', readOnly: true },
+          'icon.ico': { type: 'file', content: 'Binary icon data', readOnly: true },
+          'icon.png': { type: 'file', content: 'Binary icon data', readOnly: true },
+          'light.png': { type: 'file', content: 'Binary image data', readOnly: true },
+          'wifi.png': { type: 'file', content: 'Binary image data', readOnly: true }
         }
       },
       'Cookie': { type: 'folder', children: {} },
@@ -459,6 +521,7 @@ const fileSystem = {
 };
 
 window.onload = function() {
+  updateAppsFolder();
   loadCurrentDirectory();
   updateCookieFolder();
   updateDesktopFolder();
@@ -489,7 +552,12 @@ function navigateTo(path) {
   document.querySelectorAll('.sidebar-item').forEach(item => {
     item.classList.remove('active');
   });
-  event.target.closest('.sidebar-item').classList.add('active');
+  
+  // 클릭된 요소 찾기
+  const clickedElement = document.querySelector(`[onclick="navigateTo('${path}')"]`);
+  if (clickedElement) {
+    clickedElement.classList.add('active');
+  }
 }
 
 function updateBreadcrumb() {
@@ -557,7 +625,7 @@ function displayDirectory(directory) {
         if (item.type === 'folder') {
           openFolder(name);
         } else {
-          openFile(name, item.content, item.readOnly);
+          openFile(name, item.content, item.readOnly, item);
         }
       };
       
@@ -624,7 +692,28 @@ function openFolder(folderName) {
   updateBackButton();
 }
 
-function openFile(fileName, content, readOnly) {
+function openFile(fileName, content, readOnly, item) {
+  // Cookie.txt 파일은 TextEditor로 열기
+  if (fileName === 'Cookie.txt' && item && item.openWith === 'TextEditor') {
+    if (parent.OpenApp) {
+      parent.OpenApp('TextEditor');
+      // TextEditor에 파일 내용 전달
+      setTimeout(() => {
+        const textEditorFrame = parent.document.querySelector('#app_TextEditor iframe');
+        if (textEditorFrame && textEditorFrame.contentWindow) {
+          textEditorFrame.contentWindow.postMessage({
+            type: 'openFile',
+            fileName: fileName,
+            content: content,
+            readOnly: readOnly
+          }, '*');
+        }
+      }, 500);
+    }
+    return;
+  }
+  
+  // 일반 파일은 기존 모달로 열기
   document.getElementById('fileName').textContent = fileName + (readOnly ? ' (읽기 전용)' : '');
   document.getElementById('fileContentText').textContent = content || '빈 파일';
   document.getElementById('fileContentModal').style.display = 'block';
@@ -768,18 +857,69 @@ function updateCookieFolder() {
       });
     }
     
+    const cookieContent = `Cookie Information
+===================
+
+Total Cookies: ${Object.keys(cookies).length}
+Last Updated: ${new Date().toLocaleString()}
+
+Cookie Details:
+${Object.entries(cookies).map(([k,v]) => `${k}: ${v}`).join('\n')}
+
+Raw Cookie Data:
+${JSON.stringify(cookies, null, 2)}`;
+    
     fileSystem['/NLos'].children['Cookie'].children = {
-      'cookies.json': {
+      'Cookie.txt': {
         type: 'file',
-        content: JSON.stringify(cookies, null, 2)
-      },
-      'cookie_info.txt': {
-        type: 'file',
-        content: `Cookie Information\n\nTotal Cookies: ${Object.keys(cookies).length}\nLast Updated: ${new Date().toLocaleString()}\n\nCookie Details:\n${Object.entries(cookies).map(([k,v]) => `${k}: ${v}`).join('\n')}`
+        content: cookieContent,
+        openWith: 'TextEditor'
       }
     };
   } catch (e) {
     console.error('Cookie 폴더 업데이트 오류:', e);
+  }
+}
+
+function updateAppsFolder() {
+  try {
+    const appsChildren = {};
+    const installedApps = [];
+    
+    // 기본 앱들
+    const defaultApps = ['FileExplorer', 'AppStore', 'Terminal', 'Settings', 'NLCode'];
+    defaultApps.forEach(app => {
+      installedApps.push(app);
+    });
+    
+    // 설치된 앱들 확인
+    if (parent.GetCookie) {
+      for (let i = 1; i <= 10; i++) {
+        const app = parent.GetCookie(`UnderBarAppIcon${i}`);
+        if (app && app !== '' && !installedApps.includes(app)) {
+          installedApps.push(app);
+        }
+      }
+    }
+    
+    // 각 앱을 폴더로 생성
+    installedApps.forEach(app => {
+      appsChildren[app] = {
+        type: 'folder',
+        readOnly: true,
+        children: {
+          'index.html': { 
+            type: 'file', 
+            content: `${app} Application HTML File`, 
+            readOnly: true 
+          }
+        }
+      };
+    });
+    
+    fileSystem['/NLos'].children['Apps'].children = appsChildren;
+  } catch (e) {
+    console.error('Apps 폴더 업데이트 오류:', e);
   }
 }
 
