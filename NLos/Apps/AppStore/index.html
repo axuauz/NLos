@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>App Store</title>
+<style>
+body {
+  font-family: 'Nanum Gothic Coding', monospace;
+  margin: 0;
+  padding: 20px;
+  background: #f5f5f5;
+}
+
+.store-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.store-header {
+  background: linear-gradient(135deg, #B19CD9, #9975c4);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.app-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.app-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.app-icon {
+  width: 64px;
+  height: 64px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 15px;
+  margin: 0 auto 15px;
+  border: 2px solid #ddd;
+}
+
+.app-name {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.app-description {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.install-btn {
+  background: #B19CD9;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.install-btn:hover {
+  background: #9975c4;
+}
+
+.install-btn.installed {
+  background: #4CAF50;
+  cursor: default;
+}
+
+.installed-apps {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.installed-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #B19CD9;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #B19CD9;
+  padding-bottom: 5px;
+}
+</style>
+</head>
+<body>
+<div class="store-container">
+  <div class="store-header">
+    <h1>🏪 NLos App Store</h1>
+    <p>다양한 앱을 설치하여 NLos 경험을 확장하세요</p>
+  </div>
+
+  <div class="app-grid" id="appGrid">
+    <!-- 앱들이 동적으로 생성됩니다 -->
+  </div>
+
+  <div class="installed-apps">
+    <div class="installed-title">설치된 앱</div>
+    <div id="installedApps">
+      <p>설치된 앱이 없습니다.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// 사용 가능한 앱들
+const availableApps = [
+  {
+    id: 'Calculator',
+    name: '계산기',
+    description: '기본적인 수학 계산을 수행합니다',
+    icon: '/NLos/file/AppIcon/Calculator.png'
+  },
+  {
+    id: 'TextEditor',
+    name: '텍스트 에디터',
+    description: '텍스트 파일을 편집할 수 있습니다',
+    icon: '/NLos/file/AppIcon/TextEditor.png'
+  },
+  {
+    id: 'Browser',
+    name: '웹 브라우저',
+    description: '인터넷을 탐색할 수 있습니다',
+    icon: '/NLos/file/AppIcon/Browser.png'
+  },
+  {
+    id: 'MusicPlayer',
+    name: '음악 플레이어',
+    description: '음악을 재생할 수 있습니다',
+    icon: '/NLos/file/AppIcon/MusicPlayer.png'
+  },
+  {
+    id: 'PhotoViewer',
+    name: '사진 뷰어',
+    description: '이미지 파일을 볼 수 있습니다',
+    icon: '/NLos/file/AppIcon/PhotoViewer.png'
+  },
+  {
+    id: 'GameCenter',
+    name: '게임 센터',
+    description: '간단한 게임을 즐길 수 있습니다',
+    icon: '/NLos/file/AppIcon/GameCenter.png'
+  }
+];
+
+window.onload = function() {
+  loadApps();
+  loadInstalledApps();
+}
+
+function loadApps() {
+  const appGrid = document.getElementById('appGrid');
+  appGrid.innerHTML = '';
+  
+  availableApps.forEach(app => {
+    const isInstalled = isAppInstalled(app.id);
+    const appCard = document.createElement('div');
+    appCard.className = 'app-card';
+    appCard.innerHTML = `
+      <div class="app-icon" style="background-image: url('${app.icon}')"></div>
+      <div class="app-name">${app.name}</div>
+      <div class="app-description">${app.description}</div>
+      <button class="install-btn ${isInstalled ? 'installed' : ''}" 
+              onclick="installApp('${app.id}')" 
+              ${isInstalled ? 'disabled' : ''}>
+        ${isInstalled ? '설치됨' : '설치'}
+      </button>
+    `;
+    appGrid.appendChild(appCard);
+  });
+}
+
+function installApp(appId) {
+  try {
+    // 다음 사용 가능한 슬롯 찾기
+    let slotNumber = getNextAvailableSlot();
+    if (slotNumber === -1) {
+      alert('더 이상 앱을 설치할 수 없습니다. (최대 10개)');
+      return;
+    }
+    
+    // 쿠키에 저장
+    const slotName = `UnderBarAppIcon${slotNumber}`;
+    const expire = new Date();
+    expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
+    parent.SetCookie(slotName, appId, expire);
+    
+    // 부모 창 변수 업데이트
+    parent[slotName] = appId;
+    
+    alert(`${getAppName(appId)}이(가) 성공적으로 설치되었습니다!`);
+    loadApps();
+    loadInstalledApps();
+    
+    // 부모 창에 새 아이콘 추가 알림
+    if (parent.addNewAppIcon) {
+      parent.addNewAppIcon(slotNumber, appId);
+    }
+  } catch(e) {
+    alert('앱 설치 중 오류가 발생했습니다.');
+    console.error(e);
+  }
+}
+
+function isAppInstalled(appId) {
+  try {
+    for (let i = 1; i <= 10; i++) {
+      const installedApp = parent.GetCookie(`UnderBarAppIcon${i}`);
+      if (installedApp === appId) {
+        return true;
+      }
+    }
+    return false;
+  } catch(e) {
+    return false;
+  }
+}
+
+function getNextAvailableSlot() {
+  try {
+    for (let i = 2; i <= 10; i++) { // 1번은 이미 사용중
+      const slotApp = parent.GetCookie(`UnderBarAppIcon${i}`);
+      if (!slotApp || slotApp === '') {
+        return i;
+      }
+    }
+    return -1;
+  } catch(e) {
+    return -1;
+  }
+}
+
+function getAppName(appId) {
+  const app = availableApps.find(a => a.id === appId);
+  return app ? app.name : appId;
+}
+
+function loadInstalledApps() {
+  const installedDiv = document.getElementById('installedApps');
+  const installedApps = [];
+  
+  try {
+    for (let i = 1; i <= 10; i++) {
+      const appId = parent.GetCookie(`UnderBarAppIcon${i}`);
+      if (appId && appId !== '') {
+        installedApps.push(getAppName(appId));
+      }
+    }
+    
+    if (installedApps.length > 0) {
+      installedDiv.innerHTML = installedApps.map(name => `<p>• ${name}</p>`).join('');
+    } else {
+      installedDiv.innerHTML = '<p>설치된 앱이 없습니다.</p>';
+    }
+  } catch(e) {
+    installedDiv.innerHTML = '<p>설치된 앱 정보를 불러올 수 없습니다.</p>';
+  }
+}
+</script>
+</body>
+</html>
