@@ -60,4 +60,65 @@ body {
   display: inline-block;
   opacity: 1;
   background-size: 100%;
+  cursor: pointer;
+}
+
+#AppIcon1:hover {
+  opacity: 0.8;
+  transform: scale(1.05);
+  transition: all 0.2s ease;
+}
+
+/* 앱 창 스타일 */
+.app-window {
+  position: fixed;
+  top: 10%;
+  left: 10%;
+  width: 80%;
+  height: 70%;
+  background: #f0f0f0;
+  border: 2px solid #B19CD9;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-titlebar {
+  background: #B19CD9;
+  height: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px 8px 0 0;
+  cursor: move;
+}
+
+.app-title {
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.app-close {
+  background: #ff4444;
+  border: none;
+  color: white;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.app-close:hover {
+  background: #cc0000;
+}
+
+.app-content {
+  flex: 1;
+  background: white;
+  border-radius: 0 0 8px 8px;
 }

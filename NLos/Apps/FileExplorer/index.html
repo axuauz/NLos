@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>File Explorer</title>
+<style>
+body {
+  font-family: 'Nanum Gothic Coding', monospace;
+  margin: 0;
+  padding: 10px;
+  background: #f5f5f5;
+}
+
+.toolbar {
+  background: #e0e0e0;
+  padding: 10px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 5px 15px;
+  background: #B19CD9;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #9975c4;
+}
+
+.file-list {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 10px;
+  min-height: 300px;
+}
+
+.file-item {
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-item:hover {
+  background: #f0f0f0;
+}
+
+.file-icon {
+  width: 20px;
+  height: 20px;
+  background: #B19CD9;
+  border-radius: 3px;
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn" onclick="goBack()">← Back</button>
+  <button class="btn" onclick="goHome()">🏠 Home</button>
+  <button class="btn" onclick="newFolder()">📁 New Folder</button>
+  <button class="btn" onclick="newFile()">📄 New File</button>
+</div>
+
+<div class="file-list" id="fileList">
+  <div class="file-item">
+    <div class="file-icon"></div>
+    <span>📁 Documents</span>
+  </div>
+  <div class="file-item">
+    <div class="file-icon"></div>
+    <span>📁 Pictures</span>
+  </div>
+  <div class="file-item">
+    <div class="file-icon"></div>
+    <span>📁 Music</span>
+  </div>
+  <div class="file-item">
+    <div class="file-icon"></div>
+    <span>📄 README.txt</span>
+  </div>
+  <div class="file-item">
+    <div class="file-icon"></div>
+    <span>📄 settings.conf</span>
+  </div>
+</div>
+
+<script>
+function goBack() {
+  alert('Go back functionality would be implemented here');
+}
+
+function goHome() {
+  document.getElementById('fileList').innerHTML = `
+    <div class="file-item">
+      <div class="file-icon"></div>
+      <span>📁 Documents</span>
+    </div>
+    <div class="file-item">
+      <div class="file-icon"></div>
+      <span>📁 Pictures</span>
+    </div>
+    <div class="file-item">
+      <div class="file-icon"></div>
+      <span>📁 Music</span>
+    </div>
+    <div class="file-item">
+      <div class="file-icon"></div>
+      <span>📄 README.txt</span>
+    </div>
+  `;
+}
+
+function newFolder() {
+  var name = prompt('폴더 이름을 입력하세요:');
+  if(name) {
+    var fileList = document.getElementById('fileList');
+    var newItem = document.createElement('div');
+    newItem.className = 'file-item';
+    newItem.innerHTML = `
+      <div class="file-icon"></div>
+      <span>📁 ${name}</span>
+    `;
+    fileList.appendChild(newItem);
+  }
+}
+
+function newFile() {
+  var name = prompt('파일 이름을 입력하세요:');
+  if(name) {
+    var fileList = document.getElementById('fileList');
+    var newItem = document.createElement('div');
+    newItem.className = 'file-item';
+    newItem.innerHTML = `
+      <div class="file-icon"></div>
+      <span>📄 ${name}</span>
+    `;
+    fileList.appendChild(newItem);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Settings</title>
+<style>
+body {
+  font-family: 'Nanum Gothic Coding', monospace;
+  margin: 0;
+  padding: 20px;
+  background: #f5f5f5;
+}
+
+.settings-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.setting-group {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.setting-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #B19CD9;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #B19CD9;
+  padding-bottom: 5px;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.setting-item:last-child {
+  border-bottom: none;
+}
+
+.setting-label {
+  font-weight: bold;
+}
+
+.setting-control select, .setting-control input {
+  padding: 5px 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: white;
+}
+
+.btn {
+  padding: 8px 20px;
+  background: #B19CD9;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+.btn:hover {
+  background: #9975c4;
+}
+
+.app-icon-preview {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-size: cover;
+  border: 2px solid #ddd;
+  margin-left: 10px;
+}
+</style>
+</head>
+<body>
+<div class="settings-container">
+  <div class="setting-group">
+    <div class="setting-title">앱 아이콘 설정</div>
+    
+    <div class="setting-item">
+      <div class="setting-label">AppIcon1 설정</div>
+      <div class="setting-control">
+        <select id="appIcon1Select" onchange="updateAppIcon1()">
+          <option value="FileExplorer">File Explorer</option>
+          <option value="Settings">Settings</option>
+          <option value="Calculator">Calculator</option>
+          <option value="TextEditor">Text Editor</option>
+          <option value="Browser">Browser</option>
+        </select>
+        <div class="app-icon-preview" id="appIcon1Preview"></div>
+      </div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-label">미리보기</div>
+      <div class="setting-control">
+        <button class="btn" onclick="previewIcon()">미리보기</button>
+        <button class="btn" onclick="saveSettings()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="setting-group">
+    <div class="setting-title">시스템 설정</div>
+    
+    <div class="setting-item">
+      <div class="setting-label">배경화면 자동 변경</div>
+      <div class="setting-control">
+        <select id="autoWallpaper">
+          <option value="true">사용</option>
+          <option value="false">사용 안함</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-label">시계 표시 형식</div>
+      <div class="setting-control">
+        <select id="clockFormat">
+          <option value="24">24시간</option>
+          <option value="12">12시간</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="setting-group">
+    <div class="setting-title">개발자 설정</div>
+    
+    <div class="setting-item">
+      <div class="setting-label">커스텀 앱 URL</div>
+      <div class="setting-control">
+        <input type="text" id="customAppUrl" placeholder="앱 HTML 코드 URL 입력">
+        <button class="btn" onclick="addCustomApp()">추가</button>
+      </div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-label">설정 초기화</div>
+      <div class="setting-control">
+        <button class="btn" onclick="resetSettings()" style="background: #ff4444;">초기화</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 페이지 로드 시 현재 설정 불러오기
+window.onload = function() {
+  loadCurrentSettings();
+  updatePreview();
+}
+
+function loadCurrentSettings() {
+  // 부모 창에서 현재 설정 가져오기
+  try {
+    var currentIcon = parent.UnderBarAppIcon1 || 'FileExplorer';
+    document.getElementById('appIcon1Select').value = currentIcon;
+    updatePreview();
+  } catch(e) {
+    console.log('부모 창 접근 불가');
+  }
+}
+
+function updateAppIcon1() {
+  updatePreview();
+}
+
+function updatePreview() {
+  var selectedIcon = document.getElementById('appIcon1Select').value;
+  var preview = document.getElementById('appIcon1Preview');
+  preview.style.backgroundImage = `url('/NLos/file/AppIcon/${selectedIcon}.png')`;
+}
+
+function previewIcon() {
+  var selectedIcon = document.getElementById('appIcon1Select').value;
+  alert(`${selectedIcon} 아이콘이 선택되었습니다.`);
+  updatePreview();
+}
+
+function saveSettings() {
+  var selectedIcon = document.getElementById('appIcon1Select').value;
+  
+  try {
+    // 부모 창의 설정 업데이트
+    parent.UnderBarAppIcon1 = selectedIcon;
+    
+    // 쿠키에 저장
+    var expire = new Date();
+    expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
+    parent.SetCookie("UnderBarAppIcon1", selectedIcon, expire);
+    
+    alert('설정이 저장되었습니다!');
+  } catch(e) {
+    alert('설정 저장 중 오류가 발생했습니다.');
+  }
+}
+
+function addCustomApp() {
+  var url = document.getElementById('customAppUrl').value;
+  if(url) {
+    alert('커스텀 앱 기능은 추후 구현될 예정입니다.\nURL: ' + url);
+  } else {
+    alert('URL을 입력해주세요.');
+  }
+}
+
+function resetSettings() {
+  if(confirm('모든 설정을 초기화하시겠습니까?')) {
+    try {
+      // 쿠키 삭제
+      parent.SetCookie("UnderBarAppIcon1", "", new Date(0));
+      parent.SetCookie("OsSet", "", new Date(0));
+      
+      alert('설정이 초기화되었습니다. 페이지를 새로고침합니다.');
+      parent.location.reload();
+    } catch(e) {
+      alert('설정 초기화 중 오류가 발생했습니다.');
+    }
+  }
+}
+</script>
+</body>
+</html>

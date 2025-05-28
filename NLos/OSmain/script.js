@@ -97,8 +97,35 @@ setTimeout("NetworkInformationRecheck()",500)
 }
 }
 NetworkInformationRecheck();
-function UnderBarAppIconReplace(){ document.getElementById("AppIcon1").style="background: url('/NLos/file/AppIcon/"+UnderBarAppIcon1+".png');"
+function UnderBarAppIconReplace(){ document.getElementById("AppIcon1").style="background: url('/NLos/file/AppIcon/"+UnderBarAppIcon1+".png'); width: 3rem; height: 3rem; background-color: black; border-radius: 1.2rem; margin: 0.5rem 0.1rem 0.5rem 0.1rem; display: inline-block; opacity: 1; background-size: 100%; cursor: pointer;"
 document.getElementById("AppIcon1").title=UnderBarAppIcon1;
+document.getElementById("AppIcon1").onclick = function() { OpenApp(UnderBarAppIcon1); };
 setTimeout("UnderBarAppIconReplace()",500)
 }
 UnderBarAppIconReplace();
+
+// 앱 열기 함수
+function OpenApp(appName) {
+  // 앱 창 생성
+  var appWindow = document.createElement("div");
+  appWindow.id = "app_" + appName;
+  appWindow.className = "app-window";
+  appWindow.innerHTML = `
+    <div class="app-titlebar">
+      <span class="app-title">${appName}</span>
+      <button class="app-close" onclick="CloseApp('${appName}')">×</button>
+    </div>
+    <div class="app-content" id="app-content-${appName}">
+      <iframe src="/NLos/Apps/${appName}/index.html" width="100%" height="100%" frameborder="0"></iframe>
+    </div>
+  `;
+  document.body.appendChild(appWindow);
+}
+
+// 앱 닫기 함수
+function CloseApp(appName) {
+  var appWindow = document.getElementById("app_" + appName);
+  if(appWindow) {
+    appWindow.remove();
+  }
+}
