@@ -1,0 +1,586 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>NLCode - Code Editor</title>
+<style>
+body {
+  font-family: 'Nanum Gothic Coding', monospace;
+  margin: 0;
+  padding: 0;
+  background: #1e1e1e;
+  color: #ffffff;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  background: #2d2d2d;
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid #444;
+}
+
+.btn {
+  padding: 8px 16px;
+  background: #007acc;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.btn:hover {
+  background: #005a9e;
+}
+
+.file-tabs {
+  background: #252526;
+  display: flex;
+  border-bottom: 1px solid #444;
+  min-height: 35px;
+  align-items: center;
+}
+
+.file-tab {
+  padding: 8px 16px;
+  background: #2d2d2d;
+  border-right: 1px solid #444;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #cccccc;
+}
+
+.file-tab.active {
+  background: #1e1e1e;
+  color: #ffffff;
+}
+
+.file-tab .close-btn {
+  background: none;
+  border: none;
+  color: #cccccc;
+  cursor: pointer;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.editor-container {
+  flex: 1;
+  display: flex;
+  position: relative;
+}
+
+.line-numbers {
+  background: #1e1e1e;
+  border-right: 1px solid #444;
+  padding: 10px 5px;
+  font-size: 12px;
+  color: #858585;
+  user-select: none;
+  min-width: 40px;
+  text-align: right;
+}
+
+.editor {
+  flex: 1;
+  border: none;
+  padding: 10px;
+  font-family: 'Nanum Gothic Coding', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  tab-size: 2;
+}
+
+.status-bar {
+  background: #007acc;
+  padding: 5px 15px;
+  font-size: 12px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.syntax-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+  padding: 10px;
+  font-family: 'Nanum Gothic Coding', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  z-index: 1;
+}
+
+.editor {
+  background: transparent;
+  z-index: 2;
+  position: relative;
+}
+
+/* 파일 브라우저 */
+.file-explorer {
+  width: 250px;
+  background: #252526;
+  border-right: 1px solid #444;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.file-item {
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 3px;
+  margin: 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-item:hover {
+  background: #2a2d2e;
+}
+
+.file-item.folder {
+  font-weight: bold;
+}
+
+.file-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 12px;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn" onclick="newFile()">새 파일</button>
+  <button class="btn" onclick="openFile()">열기</button>
+  <button class="btn" onclick="saveFile()">저장</button>
+  <button class="btn" onclick="saveAsFile()">다른 이름으로 저장</button>
+  <span style="margin-left: auto; color: #cccccc;">NLCode v1.0</span>
+</div>
+
+<div class="editor-container">
+  <div class="file-explorer" id="fileExplorer">
+    <h4 style="color: #cccccc; margin: 0 0 10px 0;">파일 탐색기</h4>
+    <div id="fileTree"></div>
+  </div>
+  
+  <div class="main-content">
+    <div class="file-tabs" id="fileTabs">
+      <!-- 탭들이 동적으로 생성됩니다 -->
+    </div>
+    
+    <div class="editor-container" style="flex: 1;">
+      <div class="line-numbers" id="lineNumbers">1</div>
+      <textarea class="editor" id="codeEditor" placeholder="코드를 입력하세요..."></textarea>
+    </div>
+    
+    <div class="status-bar">
+      <span id="fileInfo">새 파일</span>
+      <span id="cursorInfo">줄 1, 열 1</span>
+    </div>
+  </div>
+</div>
+
+<script>
+let openFiles = [];
+let currentFileIndex = -1;
+let fileCounter = 1;
+
+// 파일 시스템 구조 (편집 가능한 파일들)
+const editableFiles = {
+  'User Files': {
+    type: 'folder',
+    children: {
+      'my_page.html': { type: 'file', content: '<!DOCTYPE html>\n<html>\n<head>\n    <title>My Page</title>\n</head>\n<body>\n    <h1>Hello World!</h1>\n</body>\n</html>', extension: 'html' },
+      'script.js': { type: 'file', content: 'console.log("Hello from JavaScript!");', extension: 'js' },
+      'style.css': { type: 'file', content: 'body {\n    font-family: Arial, sans-serif;\n    margin: 0;\n    padding: 20px;\n}\n\nh1 {\n    color: #333;\n}', extension: 'css' }
+    }
+  }
+};
+
+class NLCodeEditor {
+  constructor() {
+    this.initializeFileExplorer();
+    this.setupEditor();
+    this.loadSavedFiles();
+  }
+
+  initializeFileExplorer() {
+    const fileTree = document.getElementById('fileTree');
+    this.renderFileTree(editableFiles, fileTree);
+  }
+
+  renderFileTree(files, container, path = '') {
+    Object.entries(files).forEach(([name, item]) => {
+      const fileItem = document.createElement('div');
+      fileItem.className = `file-item ${item.type}`;
+      
+      const icon = document.createElement('span');
+      icon.className = 'file-icon';
+      
+      if (item.type === 'folder') {
+        icon.textContent = '📁';
+        fileItem.appendChild(icon);
+        fileItem.appendChild(document.createTextNode(name));
+        
+        fileItem.onclick = () => {
+          const children = fileItem.nextElementSibling;
+          if (children && children.classList.contains('folder-children')) {
+            children.style.display = children.style.display === 'none' ? 'block' : 'none';
+            icon.textContent = children.style.display === 'none' ? '📁' : '📂';
+          }
+        };
+        
+        container.appendChild(fileItem);
+        
+        const childrenContainer = document.createElement('div');
+        childrenContainer.className = 'folder-children';
+        childrenContainer.style.marginLeft = '20px';
+        this.renderFileTree(item.children, childrenContainer, path + name + '/');
+        container.appendChild(childrenContainer);
+      } else {
+        const ext = item.extension || name.split('.').pop();
+        switch(ext) {
+          case 'html': icon.textContent = '🌐'; break;
+          case 'js': icon.textContent = '📜'; break;
+          case 'css': icon.textContent = '🎨'; break;
+          default: icon.textContent = '📄'; break;
+        }
+        
+        fileItem.appendChild(icon);
+        fileItem.appendChild(document.createTextNode(name));
+        
+        fileItem.onclick = () => {
+          this.openFileFromExplorer(path + name, item);
+        };
+        
+        container.appendChild(fileItem);
+      }
+    });
+  }
+
+  openFileFromExplorer(filepath, fileData) {
+    // 이미 열린 파일인지 확인
+    const existingIndex = openFiles.findIndex(f => f.path === filepath);
+    if (existingIndex !== -1) {
+      this.switchToFile(existingIndex);
+      return;
+    }
+
+    // 새 파일 열기
+    const file = {
+      name: filepath.split('/').pop(),
+      path: filepath,
+      content: fileData.content,
+      extension: fileData.extension || filepath.split('.').pop(),
+      saved: true
+    };
+
+    openFiles.push(file);
+    currentFileIndex = openFiles.length - 1;
+    this.updateTabs();
+    this.updateEditor();
+  }
+
+  setupEditor() {
+    const editor = document.getElementById('codeEditor');
+    
+    editor.addEventListener('input', () => {
+      this.updateLineNumbers();
+      this.updateCursorInfo();
+      this.markFileAsUnsaved();
+    });
+
+    editor.addEventListener('scroll', () => {
+      const lineNumbers = document.getElementById('lineNumbers');
+      lineNumbers.scrollTop = editor.scrollTop;
+    });
+
+    editor.addEventListener('keydown', (e) => {
+      // Ctrl+S로 저장
+      if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        this.saveFile();
+      }
+      // Tab 키 처리
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = start + 2;
+      }
+    });
+
+    this.updateLineNumbers();
+  }
+
+  updateLineNumbers() {
+    const editor = document.getElementById('codeEditor');
+    const lineNumbers = document.getElementById('lineNumbers');
+    const lines = editor.value.split('\n').length;
+    
+    let lineNumbersText = '';
+    for (let i = 1; i <= lines; i++) {
+      lineNumbersText += i + '\n';
+    }
+    lineNumbers.textContent = lineNumbersText;
+  }
+
+  updateCursorInfo() {
+    const editor = document.getElementById('codeEditor');
+    const cursorPos = editor.selectionStart;
+    const lines = editor.value.substr(0, cursorPos).split('\n');
+    const line = lines.length;
+    const column = lines[lines.length - 1].length + 1;
+    
+    document.getElementById('cursorInfo').textContent = `줄 ${line}, 열 ${column}`;
+  }
+
+  markFileAsUnsaved() {
+    if (currentFileIndex >= 0) {
+      openFiles[currentFileIndex].saved = false;
+      openFiles[currentFileIndex].content = document.getElementById('codeEditor').value;
+      this.updateTabs();
+      this.updateStatusBar();
+    }
+  }
+
+  updateTabs() {
+    const tabsContainer = document.getElementById('fileTabs');
+    tabsContainer.innerHTML = '';
+
+    openFiles.forEach((file, index) => {
+      const tab = document.createElement('div');
+      tab.className = `file-tab ${index === currentFileIndex ? 'active' : ''}`;
+      
+      const fileName = document.createElement('span');
+      fileName.textContent = file.name + (file.saved ? '' : ' •');
+      
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'close-btn';
+      closeBtn.textContent = '×';
+      closeBtn.onclick = (e) => {
+        e.stopPropagation();
+        this.closeFile(index);
+      };
+
+      tab.appendChild(fileName);
+      tab.appendChild(closeBtn);
+      
+      tab.onclick = () => this.switchToFile(index);
+      
+      tabsContainer.appendChild(tab);
+    });
+  }
+
+  switchToFile(index) {
+    if (index >= 0 && index < openFiles.length) {
+      currentFileIndex = index;
+      this.updateEditor();
+      this.updateTabs();
+    }
+  }
+
+  updateEditor() {
+    const editor = document.getElementById('codeEditor');
+    
+    if (currentFileIndex >= 0) {
+      editor.value = openFiles[currentFileIndex].content;
+      this.updateLineNumbers();
+      this.updateStatusBar();
+    } else {
+      editor.value = '';
+    }
+  }
+
+  updateStatusBar() {
+    const fileInfo = document.getElementById('fileInfo');
+    if (currentFileIndex >= 0) {
+      const file = openFiles[currentFileIndex];
+      fileInfo.textContent = `${file.name} (${file.extension.toUpperCase()})${file.saved ? '' : ' - 수정됨'}`;
+    } else {
+      fileInfo.textContent = '새 파일';
+    }
+  }
+
+  closeFile(index) {
+    if (!openFiles[index].saved) {
+      if (!confirm('저장하지 않은 변경사항이 있습니다. 정말 닫으시겠습니까?')) {
+        return;
+      }
+    }
+
+    openFiles.splice(index, 1);
+    
+    if (currentFileIndex === index) {
+      currentFileIndex = Math.min(currentFileIndex, openFiles.length - 1);
+    } else if (currentFileIndex > index) {
+      currentFileIndex--;
+    }
+
+    this.updateTabs();
+    this.updateEditor();
+  }
+
+  loadSavedFiles() {
+    // 쿠키에서 저장된 파일들 로드
+    try {
+      const savedFiles = parent.GetCookie('nlcodeFiles');
+      if (savedFiles) {
+        const files = JSON.parse(decodeURIComponent(savedFiles));
+        Object.entries(files).forEach(([name, content]) => {
+          if (!editableFiles['User Files'].children[name]) {
+            editableFiles['User Files'].children[name] = {
+              type: 'file',
+              content: content,
+              extension: name.split('.').pop()
+            };
+          }
+        });
+        this.initializeFileExplorer();
+      }
+    } catch (e) {
+      console.error('저장된 파일 로드 오류:', e);
+    }
+  }
+
+  saveToSystem() {
+    try {
+      const userFiles = {};
+      Object.entries(editableFiles['User Files'].children).forEach(([name, file]) => {
+        if (file.type === 'file') {
+          userFiles[name] = file.content;
+        }
+      });
+
+      const expire = new Date();
+      expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000));
+      parent.SetCookie('nlcodeFiles', encodeURIComponent(JSON.stringify(userFiles)), expire);
+    } catch (e) {
+      console.error('파일 저장 오류:', e);
+    }
+  }
+}
+
+// 전역 함수들
+function newFile() {
+  const fileName = prompt('새 파일 이름을 입력하세요:', `untitled${fileCounter}.html`);
+  if (fileName) {
+    const extension = fileName.split('.').pop() || 'txt';
+    const file = {
+      name: fileName,
+      path: `User Files/${fileName}`,
+      content: '',
+      extension: extension,
+      saved: false
+    };
+
+    // 에디터에 추가
+    openFiles.push(file);
+    currentFileIndex = openFiles.length - 1;
+    
+    // 파일 시스템에 추가
+    editableFiles['User Files'].children[fileName] = {
+      type: 'file',
+      content: '',
+      extension: extension
+    };
+
+    editor.updateTabs();
+    editor.updateEditor();
+    editor.initializeFileExplorer();
+    fileCounter++;
+  }
+}
+
+function openFile() {
+  parent.showNotification('NLCode', '파일 탐색기에서 파일을 선택하세요.');
+}
+
+function saveFile() {
+  if (currentFileIndex >= 0) {
+    const file = openFiles[currentFileIndex];
+    const content = document.getElementById('codeEditor').value;
+    
+    // 파일 시스템 업데이트
+    if (editableFiles['User Files'].children[file.name]) {
+      editableFiles['User Files'].children[file.name].content = content;
+    }
+    
+    file.content = content;
+    file.saved = true;
+    
+    editor.updateTabs();
+    editor.updateStatusBar();
+    editor.saveToSystem();
+    
+    parent.showNotification('NLCode', `${file.name} 파일이 저장되었습니다.`);
+  }
+}
+
+function saveAsFile() {
+  if (currentFileIndex >= 0) {
+    const newName = prompt('새 파일 이름을 입력하세요:', openFiles[currentFileIndex].name);
+    if (newName) {
+      const content = document.getElementById('codeEditor').value;
+      const extension = newName.split('.').pop();
+      
+      // 새 파일로 저장
+      editableFiles['User Files'].children[newName] = {
+        type: 'file',
+        content: content,
+        extension: extension
+      };
+      
+      openFiles[currentFileIndex].name = newName;
+      openFiles[currentFileIndex].path = `User Files/${newName}`;
+      openFiles[currentFileIndex].saved = true;
+      
+      editor.updateTabs();
+      editor.updateStatusBar();
+      editor.saveToSystem();
+      editor.initializeFileExplorer();
+      
+      parent.showNotification('NLCode', `${newName} 파일로 저장되었습니다.`);
+    }
+  }
+}
+
+// 에디터 인스턴스 생성
+let editor;
+window.onload = function() {
+  editor = new NLCodeEditor();
+};
+</script>
+</body>
+</html>

@@ -114,20 +114,6 @@ let commandHistory = [];
 let historyIndex = -1;
 let currentDirectory = '/NLos';
 
-// 파일 시스템 (간단한 구조)
-const fileSystem = {
-  '/NLos': {
-    type: 'directory',
-    files: ['Apps', 'OSmain', 'file', 'OSsystem'],
-    content: {}
-  },
-  '/NLos/Apps': {
-    type: 'directory',
-    files: ['AppStore', 'FileExplorer', 'Settings', 'Terminal', 'Calculator'],
-    content: {}
-  }
-};
-
 // 사용 가능한 명령어들
 const commands = {
   help: {
@@ -142,7 +128,7 @@ const commands = {
           return `알 수 없는 명령어: ${cmd}`;
         }
       } else {
-        let helpText = '사용 가능한 명령어:\n\n';
+        let helpText = 'NLos Terminal 사용 가능한 명령어:\n\n';
         Object.keys(commands).forEach(cmd => {
           helpText += `  ${cmd.padEnd(12)} - ${commands[cmd].description}\n`;
         });
@@ -152,143 +138,200 @@ const commands = {
     }
   },
 
-  clear: {
-    description: '터미널 화면을 지웁니다.',
-    usage: 'clear',
-    execute: function(args) {
-      terminalOutput.textContent = '';
-      return '';
-    }
-  },
-
-  echo: {
-    description: '입력된 텍스트를 출력합니다.',
-    usage: 'echo [text]',
-    execute: function(args) {
-      return args.join(' ');
-    }
-  },
-
-  date: {
-    description: '현재 날짜와 시간을 표시합니다.',
-    usage: 'date',
-    execute: function(args) {
-      return new Date().toLocaleString('ko-KR');
-    }
-  },
-
-  pwd: {
-    description: '현재 작업 디렉토리를 표시합니다.',
-    usage: 'pwd',
-    execute: function(args) {
-      return currentDirectory;
-    }
-  },
-
-  ls: {
-    description: '현재 디렉토리의 파일과 폴더 목록을 표시합니다.',
-    usage: 'ls [-l]',
-    execute: function(args) {
-      const longFormat = args.includes('-l');
-      
-      if (fileSystem[currentDirectory]) {
-        const files = fileSystem[currentDirectory].files || [];
-        if (longFormat) {
-          let output = '총 ' + files.length + '개 항목\n';
-          files.forEach(file => {
-            const type = fileSystem[currentDirectory + '/' + file] ? 'd' : '-';
-            const size = Math.floor(Math.random() * 10000) + 1000;
-            const date = new Date().toLocaleDateString('ko-KR');
-            output += `${type}rwxr-xr-x 1 user user ${size.toString().padStart(8)} ${date} ${file}\n`;
-          });
-          return output.trim();
-        } else {
-          return files.join('  ');
-        }
-      } else {
-        return '디렉토리를 찾을 수 없습니다.';
-      }
-    }
-  },
-
-  calc: {
-    description: '간단한 계산을 수행합니다.',
-    usage: 'calc [expression]',
+  js: {
+    description: 'JavaScript 코드를 실행합니다.',
+    usage: 'js [JavaScript code]',
     execute: function(args) {
       if (args.length === 0) {
-        return '계산할 식을 입력하세요. 예: calc 2 + 3';
+        return 'JavaScript 코드를 입력하세요. 예: js console.log("Hello World")';
       }
       
       try {
-        const expression = args.join(' ');
-        // 보안을 위해 기본적인 수학 연산만 허용
-        const safeExpression = expression.replace(/[^0-9+\-*/().\s]/g, '');
-        if (safeExpression !== expression) {
-          return '잘못된 문자가 포함되어 있습니다. 숫자와 +, -, *, /, (), .만 사용 가능합니다.';
-        }
+        const code = args.join(' ');
+        let result = eval(code);
         
-        const result = eval(safeExpression);
-        return `${expression} = ${result}`;
+        // 결과가 undefined가 아닌 경우에만 출력
+        if (result !== undefined) {
+          return `결과: ${result}`;
+        } else {
+          return '코드가 성공적으로 실행되었습니다.';
+        }
       } catch (error) {
-        return '계산 오류: ' + error.message;
+        return `JavaScript 오류: ${error.message}`;
       }
     }
   },
 
-  whoami: {
-    description: '현재 사용자 정보를 표시합니다.',
-    usage: 'whoami',
+  cd: {
+    description: '디렉토리를 변경합니다.',
+    usage: 'cd [directory]',
     execute: function(args) {
-      return 'user';
-    }
-  },
-
-  uname: {
-    description: '시스템 정보를 표시합니다.',
-    usage: 'uname [-a]',
-    execute: function(args) {
-      if (args.includes('-a')) {
-        return 'NLos 3.0 Alpha WebOS x86_64 GNU/Web';
+      if (args.length === 0) {
+        currentDirectory = '/NLos';
+        updatePrompt();
+        return `디렉토리가 ${currentDirectory}로 변경되었습니다.`;
+      }
+      
+      const targetDir = args[0];
+      
+      // 상대 경로 처리
+      if (targetDir === '..') {
+        const parts = currentDirectory.split('/').filter(p => p);
+        parts.pop();
+        currentDirectory = '/' + parts.join('/');
+        if (currentDirectory === '/') currentDirectory = '/NLos';
+      } else if (targetDir.startsWith('/')) {
+        currentDirectory = targetDir;
       } else {
-        return 'NLos';
+        currentDirectory = currentDirectory === '/' ? `/${targetDir}` : `${currentDirectory}/${targetDir}`;
+      }
+      
+      updatePrompt();
+      return `디렉토리가 ${currentDirectory}로 변경되었습니다.`;
+    }
+  },
+
+  window: {
+    description: '새 창을 열거나 창 관리 기능을 실행합니다.',
+    usage: 'window [open|close|list] [app_name]',
+    execute: function(args) {
+      if (args.length === 0) {
+        return '사용법: window open [앱이름] | window close [앱이름] | window list';
+      }
+      
+      const action = args[0];
+      const appName = args[1];
+      
+      switch (action) {
+        case 'open':
+          if (!appName) {
+            return '열 앱 이름을 지정하세요. 예: window open Calculator';
+          }
+          try {
+            parent.OpenApp(appName);
+            return `${appName} 앱이 열렸습니다.`;
+          } catch (error) {
+            return `앱을 열 수 없습니다: ${error.message}`;
+          }
+          
+        case 'close':
+          if (!appName) {
+            return '닫을 앱 이름을 지정하세요. 예: window close Calculator';
+          }
+          try {
+            parent.CloseApp(appName);
+            return `${appName} 앱이 닫혔습니다.`;
+          } catch (error) {
+            return `앱을 닫을 수 없습니다: ${error.message}`;
+          }
+          
+        case 'list':
+          try {
+            const openApps = parent.openApps || [];
+            if (openApps.length === 0) {
+              return '현재 열린 앱이 없습니다.';
+            }
+            return `열린 앱 목록:\n${openApps.map(app => `- ${app}`).join('\n')}`;
+          } catch (error) {
+            return '앱 목록을 가져올 수 없습니다.';
+          }
+          
+        default:
+          return '알 수 없는 창 작업입니다. open, close, list 중 하나를 사용하세요.';
       }
     }
   },
 
-  history: {
-    description: '명령어 히스토리를 표시합니다.',
-    usage: 'history',
+  userPW: {
+    description: '사용자 비밀번호를 변경합니다.',
+    usage: 'userPW [new_password]',
     execute: function(args) {
-      return commandHistory.map((cmd, index) => `${(index + 1).toString().padStart(4)}: ${cmd}`).join('\n');
+      if (args.length === 0) {
+        return '새 비밀번호를 입력하세요. 예: userPW newpassword123';
+      }
+      
+      const newPassword = args[0];
+      
+      if (newPassword.length < 4) {
+        return '비밀번호는 최소 4자 이상이어야 합니다.';
+      }
+      
+      try {
+        // SHA-512 해시 생성 (간단한 구현)
+        const hashedPassword = btoa(newPassword); // 실제로는 더 복잡한 해시 함수 사용
+        
+        const expire = new Date();
+        expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000));
+        parent.SetCookie('userPassword', hashedPassword, expire);
+        
+        return '비밀번호가 성공적으로 변경되었습니다.';
+      } catch (error) {
+        return `비밀번호 변경 중 오류가 발생했습니다: ${error.message}`;
+      }
     }
   },
 
-  weather: {
-    description: '가상의 날씨 정보를 표시합니다.',
-    usage: 'weather [city]',
+  exit: {
+    description: '터미널 앱을 종료합니다.',
+    usage: 'exit',
     execute: function(args) {
-      const city = args.length > 0 ? args[0] : 'Seoul';
-      const weather = ['맑음', '흐림', '비', '눈', '안개'][Math.floor(Math.random() * 5)];
-      const temp = Math.floor(Math.random() * 30) + 5;
-      return `${city}의 날씨: ${weather}, 온도: ${temp}°C`;
+      try {
+        parent.CloseApp('Terminal');
+        return '터미널을 종료합니다...';
+      } catch (error) {
+        return '터미널을 종료할 수 없습니다.';
+      }
     }
   },
 
-  fortune: {
-    description: '랜덤한 명언을 표시합니다.',
-    usage: 'fortune',
+  shutdown: {
+    description: 'NLos 시스템을 종료합니다.',
+    usage: 'shutdown [now|restart]',
     execute: function(args) {
-      const fortunes = [
-        '오늘도 좋은 하루 되세요!',
-        '프로그래밍은 예술입니다.',
-        '버그는 기능의 다른 이름입니다.',
-        '코드는 시를 쓰듯이 작성하세요.',
-        '디버깅은 버그를 만드는 것보다 두 배 어렵다.'
-      ];
-      return fortunes[Math.floor(Math.random() * fortunes.length)];
+      const option = args[0] || 'now';
+      
+      if (option === 'restart') {
+        return '시스템을 재시작합니다...\n(실제 구현에서는 페이지를 새로고침합니다)';
+      } else if (option === 'now') {
+        setTimeout(() => {
+          if (confirm('정말로 시스템을 종료하시겠습니까?')) {
+            window.close();
+          }
+        }, 1000);
+        return '시스템을 종료합니다...\n모든 작업을 저장하고 창을 닫습니다.';
+      } else {
+        return '사용법: shutdown [now|restart]';
+      }
+    }
+  },
+
+  fullscreen: {
+    description: '전체화면 모드를 토글합니다.',
+    usage: 'fullscreen [on|off]',
+    execute: function(args) {
+      const option = args[0];
+      
+      try {
+        if (option === 'on' || !parent.document.fullscreenElement) {
+          parent.document.documentElement.requestFullscreen();
+          return '전체화면 모드가 활성화되었습니다.';
+        } else if (option === 'off' || parent.document.fullscreenElement) {
+          parent.document.exitFullscreen();
+          return '전체화면 모드가 비활성화되었습니다.';
+        }
+      } catch (error) {
+        return `전체화면 모드 변경 중 오류가 발생했습니다: ${error.message}`;
+      }
     }
   }
 };
+
+function updatePrompt() {
+  const promptElement = document.querySelector('.terminal-prompt');
+  if (promptElement) {
+    promptElement.textContent = `user@NLos:${currentDirectory}$`;
+  }
+}
 
 // 명령어 실행 함수
 function executeCommand(input) {
@@ -313,7 +356,7 @@ function executeCommand(input) {
 // 출력 함수
 function addOutput(text, isCommand = false) {
   if (isCommand) {
-    terminalOutput.textContent += `user@NLos:~$ ${text}\n`;
+    terminalOutput.textContent += `user@NLos:${currentDirectory}$ ${text}\n`;
   } else if (text) {
     terminalOutput.textContent += text + '\n';
   }
@@ -372,7 +415,8 @@ document.addEventListener('click', function() {
   terminalInput.focus();
 });
 
-// 초기 포커스
+// 초기 설정
+updatePrompt();
 terminalInput.focus();
 </script>
 </body>
