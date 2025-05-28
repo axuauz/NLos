@@ -20,7 +20,7 @@ if (lockWallpaper === 'random' || !lockWallpaper) {
 document.body.style="background-image: url('/NLos/file/OSbackground/"+RandomNumber+".jpg');background-size: cover;"
 
 //////////////
-time=new Date()
+time=new Date();
 hour = time.getHours();
 minutes = time.getMinutes();
 seconds = time.getSeconds();
@@ -29,7 +29,7 @@ Date = time.getDate()
 var week = new Array('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday');
 
 function ClockUpdate(){         
-time=new Date()
+time=new Date();
 hour = time.getHours();
 minutes = time.getMinutes();
 document.getElementById("clock").innerHTML=hour+":"+minutes;
