@@ -4,20 +4,45 @@ Copyright © Naoul all rights reserved.
 OS Main Script File
 NEVER DELETE OR MOVE THIS FILE.
 */
-//자동 초기 설정
-//추후 설정앱/설치앱 개발시 사용자가 지정가능
+//자동 초기 설정 및 기본 앱 관리
+const defaultApps = ['FileExplorer', 'AppStore', 'Terminal', 'Settings', 'NLCode'];
+
 if(GetCookie("OsSet")==null){
-  //Auto
-  UnderBarAppIcon1="FileExplorer";
-  OsSet=1;
-  //
+  //Auto - 기본 앱들 설정
   var expire = new Date ();
   expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
-SetCookie("UnderBarAppIcon1",UnderBarAppIcon1,expire);
-SetCookie("OsSet",OsSet,expire)
-}else{
-  UnderBarAppIcon1=GetCookie("UnderBarAppIcon1");
-  OsSet=GetCookie("UnderBarAppIcon1");
+  
+  // 기본 앱들을 UnderBar에 설정
+  defaultApps.forEach((app, index) => {
+    SetCookie(`UnderBarAppIcon${index + 1}`, app, expire);
+  });
+  
+  SetCookie("OsSet", 1, expire);
+} else {
+  // 기본 앱들이 누락되었는지 확인하고 복원
+  ensureDefaultApps();
+}
+
+function ensureDefaultApps() {
+  const expire = new Date();
+  expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
+  
+  // 현재 설치된 앱들 확인
+  let installedApps = [];
+  for (let i = 1; i <= 10; i++) {
+    const app = GetCookie(`UnderBarAppIcon${i}`);
+    if (app) installedApps.push(app);
+  }
+  
+  // 기본 앱들이 누락되었으면 추가
+  defaultApps.forEach(app => {
+    if (!installedApps.includes(app)) {
+      const nextSlot = getNextAvailableSlot();
+      if (nextSlot !== -1) {
+        SetCookie(`UnderBarAppIcon${nextSlot}`, app, expire);
+      }
+    }
+  });
 }
 //////////////////
 // 배경화면 설정 적용
@@ -106,13 +131,50 @@ setTimeout("NetworkInformationRecheck()",500)
 }
 }
 NetworkInformationRecheck();
-function UnderBarAppIconReplace(){ 
-document.getElementById("AppIcon1").style.backgroundImage = `url('/NLos/file/AppIcon/${UnderBarAppIcon1}.png')`;
-document.getElementById("AppIcon1").title = UnderBarAppIcon1;
-document.getElementById("AppIcon1").onclick = function() { OpenApp(UnderBarAppIcon1); };
-setTimeout("UnderBarAppIconReplace()",500);
+function loadAllUnderBarApps() {
+  const underBar = document.getElementById('UnderBar');
+  
+  // 기존 동적 아이콘들 제거 (Settings 아이콘은 유지)
+  const existingIcons = underBar.querySelectorAll('.app-icon:not(#SettingsIcon)');
+  existingIcons.forEach(icon => icon.remove());
+  
+  // 설치된 모든 앱 로드
+  const installedApps = [];
+  for (let i = 1; i <= 10; i++) {
+    const app = GetCookie(`UnderBarAppIcon${i}`);
+    if (app && app !== '') {
+      installedApps.push({ slot: i, app: app });
+    }
+  }
+  
+  // 앱 아이콘들 생성
+  installedApps.forEach(({ slot, app }) => {
+    const appIcon = document.createElement('div');
+    appIcon.id = `AppIcon${slot}`;
+    appIcon.className = 'app-icon';
+    appIcon.title = app;
+    appIcon.style.backgroundImage = `url('/NLos/file/AppIcon/${app}.png')`;
+    appIcon.onclick = function() { OpenApp(app); };
+    
+    // 드래그 가능하게 만들기
+    appIcon.draggable = true;
+    appIcon.ondragstart = (e) => {
+      e.dataTransfer.setData('text/plain', JSON.stringify({
+        type: 'app',
+        id: app,
+        name: app,
+        fromUnderBar: true
+      }));
+    };
+    
+    // Settings 아이콘 앞에 삽입
+    const settingsIcon = document.getElementById('SettingsIcon');
+    underBar.insertBefore(appIcon, settingsIcon);
+  });
 }
-UnderBarAppIconReplace();
+
+// 초기 로드
+loadAllUnderBarApps();
 
 // 전역 변수
 let openApps = [];

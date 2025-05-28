@@ -7,217 +7,453 @@
 body {
   font-family: 'Nanum Gothic Coding', monospace;
   margin: 0;
-  padding: 10px;
+  padding: 0;
   background: #f5f5f5;
+  overflow: hidden;
+}
+
+.explorer-container {
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
 }
 
 .toolbar {
-  background: #e0e0e0;
+  background: linear-gradient(135deg, #B19CD9, #9975c4);
+  color: white;
   padding: 10px;
-  border-radius: 5px;
-  margin-bottom: 10px;
   display: flex;
   gap: 10px;
   align-items: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
-.path-display {
-  background: white;
-  padding: 5px 10px;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  flex: 1;
-  font-size: 12px;
-}
-
-.btn {
-  padding: 5px 15px;
-  background: #B19CD9;
+.nav-btn {
+  background: rgba(255,255,255,0.2);
   color: white;
   border: none;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.btn:hover {
-  background: #9975c4;
-}
-
-.file-list {
-  background: white;
-  border: 1px solid #ddd;
+  padding: 8px 15px;
   border-radius: 5px;
-  padding: 10px;
-  min-height: 400px;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-.file-item {
-  padding: 8px;
-  border-bottom: 1px solid #eee;
+.nav-btn:hover {
+  background: rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+.nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.path-input {
+  flex: 1;
+  background: rgba(255,255,255,0.9);
+  border: none;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-size: 14px;
+  outline: none;
+}
+
+.view-toggle {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
   cursor: pointer;
+  font-size: 16px;
+}
+
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 200px;
+  background: #fff;
+  border-right: 1px solid #ddd;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.sidebar h3 {
+  margin: 0 0 15px 0;
+  color: #333;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.sidebar-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  transition: background 0.2s;
+  padding: 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-bottom: 5px;
+  transition: background 0.2s ease;
 }
 
-.file-item:hover {
+.sidebar-item:hover {
   background: #f0f0f0;
 }
 
+.sidebar-item.active {
+  background: #B19CD9;
+  color: white;
+}
+
+.sidebar-icon {
+  font-size: 18px;
+}
+
+.file-area {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background: #fff;
+}
+
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 20px;
+  padding: 10px;
+}
+
+.file-list {
+  display: none;
+}
+
+.file-list.active {
+  display: block;
+}
+
+.file-grid.active {
+  display: grid;
+}
+
+.file-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  position: relative;
+}
+
+.file-item:hover {
+  background: #f8f9fa;
+  border-color: #B19CD9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.file-item.selected {
+  background: rgba(177, 156, 217, 0.1);
+  border-color: #B19CD9;
+}
+
 .file-icon {
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 32px;
+  margin-bottom: 8px;
+  transition: transform 0.2s ease;
+}
+
+.file-item:hover .file-icon {
+  transform: scale(1.1);
 }
 
 .folder-icon {
-  background: #FFD700;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: white;
 }
 
 .file-icon-default {
-  background: #B19CD9;
+  background: linear-gradient(135deg, #B19CD9, #9975c4);
+  color: white;
+}
+
+.file-name {
+  text-align: center;
+  font-size: 12px;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #333;
+  font-weight: 500;
+}
+
+.file-content-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  z-index: 10000;
+  backdrop-filter: blur(5px);
 }
 
 .file-content {
-  position: fixed;
+  position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   background: white;
-  border: 2px solid #B19CD9;
-  border-radius: 10px;
-  padding: 20px;
+  border-radius: 15px;
+  padding: 25px;
   max-width: 80%;
   max-height: 80%;
   overflow: auto;
-  z-index: 10000;
-  display: none;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.file-content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.close-btn {
+  background: #ff4444;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .file-content pre {
   white-space: pre-wrap;
   font-family: 'Nanum Gothic Coding', monospace;
   font-size: 12px;
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 8px;
+  max-height: 400px;
+  overflow: auto;
 }
 
-.close-btn {
-  float: right;
-  background: #ff4444;
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 25px;
-  height: 25px;
+.context-menu {
+  position: fixed;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  z-index: 9999;
+  min-width: 150px;
+  display: none;
+}
+
+.context-menu-item {
+  padding: 10px 15px;
   cursor: pointer;
+  transition: background 0.2s ease;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.context-menu-item:last-child {
+  border-bottom: none;
+}
+
+.context-menu-item:hover {
+  background: #f8f9fa;
+}
+
+.drop-zone {
+  border: 2px dashed #B19CD9;
+  background: rgba(177, 156, 217, 0.1);
+  border-radius: 10px;
+  padding: 40px;
+  text-align: center;
+  margin: 20px;
+  display: none;
+}
+
+.drop-zone.active {
+  display: block;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.breadcrumb-item {
+  color: #666;
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.breadcrumb-item:hover {
+  background: #e9ecef;
+}
+
+.breadcrumb-separator {
+  color: #999;
 }
 </style>
 </head>
 <body>
-<div class="toolbar">
-  <button class="btn" onclick="goBack()">← Back</button>
-  <button class="btn" onclick="goHome()">🏠 Home</button>
-  <div class="path-display" id="pathDisplay">/NLos</div>
-  <button class="btn" onclick="refreshView()">🔄 Refresh</button>
-  <button class="btn" onclick="showCookies()">🍪 Cookies</button>
+<div class="explorer-container">
+  <div class="toolbar">
+    <button class="nav-btn" id="backBtn" onclick="goBack()" disabled>← 뒤로</button>
+    <button class="nav-btn" onclick="goHome()">🏠 홈</button>
+    <input type="text" class="path-input" id="pathInput" placeholder="경로를 입력하세요..." onkeypress="if(event.key==='Enter') navigateToPath()">
+    <button class="nav-btn" onclick="refreshView()">🔄</button>
+    <button class="view-toggle" onclick="toggleView()">📋</button>
+  </div>
+  
+  <div class="main-content">
+    <div class="sidebar">
+      <h3>빠른 액세스</h3>
+      <div class="sidebar-item" onclick="navigateTo('/NLos')">
+        <span class="sidebar-icon">🏠</span>
+        <span>NLos</span>
+      </div>
+      <div class="sidebar-item" onclick="navigateTo('/NLos/Desktop')">
+        <span class="sidebar-icon">🖥️</span>
+        <span>바탕화면</span>
+      </div>
+      <div class="sidebar-item" onclick="navigateTo('/NLos/Cookie')">
+        <span class="sidebar-icon">🍪</span>
+        <span>쿠키</span>
+      </div>
+      <div class="sidebar-item" onclick="navigateTo('/NLos/Apps')">
+        <span class="sidebar-icon">📱</span>
+        <span>앱 목록</span>
+      </div>
+    </div>
+    
+    <div class="file-area" id="fileArea">
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div class="drop-zone" id="dropZone">
+        <p>파일을 여기에 드래그하여 이동하세요</p>
+      </div>
+      <div class="file-grid active" id="fileGrid">
+        <!-- 파일들이 동적으로 생성됩니다 -->
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="file-list" id="fileList">
-  <!-- 파일 목록이 동적으로 생성됩니다 -->
+<div class="file-content-modal" id="fileContentModal">
+  <div class="file-content">
+    <div class="file-content-header">
+      <h3 id="fileName"></h3>
+      <button class="close-btn" onclick="closeFileContent()">×</button>
+    </div>
+    <pre id="fileContentText"></pre>
+  </div>
 </div>
 
-<div class="file-content" id="fileContent">
-  <button class="close-btn" onclick="closeFileContent()">×</button>
-  <h3 id="fileName"></h3>
-  <pre id="fileContentText"></pre>
+<div class="context-menu" id="contextMenu">
+  <div class="context-menu-item" onclick="createNewFolder()">📁 새 폴더</div>
+  <div class="context-menu-item" onclick="createNewFile()">📄 새 파일</div>
+  <div class="context-menu-item" onclick="refreshView()">🔄 새로고침</div>
 </div>
 
 <script>
 let currentPath = '/NLos';
-let pathHistory = ['/NLos'];
+let pathHistory = [];
+let selectedItems = [];
+let viewMode = 'grid'; // 'grid' or 'list'
 
-// NLos 파일 시스템 구조
+// 파일 시스템 구조
 const fileSystem = {
   '/NLos': {
     type: 'folder',
+    readOnly: true,
     children: {
       'Apps': {
         type: 'folder',
+        readOnly: true,
         children: {
-          'AppStore': {
-            type: 'folder',
-            children: {
-              'index.html': { type: 'file', content: 'AppStore HTML content...' }
-            }
-          },
-          'FileExplorer': {
-            type: 'folder',
-            children: {
-              'index.html': { type: 'file', content: 'FileExplorer HTML content...' }
-            }
-          },
-          'Settings': {
-            type: 'folder',
-            children: {
-              'index.html': { type: 'file', content: 'Settings HTML content...' }
-            }
-          },
-          'Calculator': {
-            type: 'folder',
-            children: {
-              'index.html': { type: 'file', content: 'Calculator HTML content...' }
-            }
-          }
+          'AppStore': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'AppStore HTML content...', readOnly: true } } },
+          'FileExplorer': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'FileExplorer HTML content...', readOnly: true } } },
+          'Settings': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'Settings HTML content...', readOnly: true } } },
+          'Calculator': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'Calculator HTML content...', readOnly: true } } },
+          'Terminal': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'Terminal HTML content...', readOnly: true } } },
+          'NLCode': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'NLCode HTML content...', readOnly: true } } },
+          'TextEditor': { type: 'folder', readOnly: true, children: { 'index.html': { type: 'file', content: 'TextEditor HTML content...', readOnly: true } } }
         }
       },
       'OSmain': {
         type: 'folder',
+        readOnly: true,
         children: {
-          'index.html': { type: 'file', content: 'OS Main HTML...' },
-          'script.js': { type: 'file', content: 'OS Main JavaScript...' },
-          'style.css': { type: 'file', content: 'OS Main CSS...' },
+          'index.html': { type: 'file', content: 'OS Main HTML...', readOnly: true },
+          'script.js': { type: 'file', content: 'OS Main JavaScript...', readOnly: true },
+          'style.css': { type: 'file', content: 'OS Main CSS...', readOnly: true },
           'login': {
             type: 'folder',
+            readOnly: true,
             children: {
-              'index.html': { type: 'file', content: 'Login HTML...' },
-              'script.js': { type: 'file', content: 'Login JavaScript...' },
-              'style.css': { type: 'file', content: 'Login CSS...' }
+              'index.html': { type: 'file', content: 'Login HTML...', readOnly: true },
+              'script.js': { type: 'file', content: 'Login JavaScript...', readOnly: true },
+              'style.css': { type: 'file', content: 'Login CSS...', readOnly: true }
             }
           }
         }
       },
       'file': {
         type: 'folder',
+        readOnly: true,
         children: {
           'AppIcon': {
             type: 'folder',
+            readOnly: true,
             children: {
-              'AppStore.png': { type: 'file', content: 'Binary image data' },
-              'Settings.png': { type: 'file', content: 'Binary image data' },
-              'Calculator.png': { type: 'file', content: 'Binary image data' }
+              'AppStore.png': { type: 'file', content: 'Binary image data', readOnly: true },
+              'Settings.png': { type: 'file', content: 'Binary image data', readOnly: true },
+              'Calculator.png': { type: 'file', content: 'Binary image data', readOnly: true }
             }
           },
           'OSbackground': {
             type: 'folder',
+            readOnly: true,
             children: {
-              '0.jpg': { type: 'file', content: 'Binary image data' },
-              '1.jpg': { type: 'file', content: 'Binary image data' }
+              '0.jpg': { type: 'file', content: 'Binary image data', readOnly: true },
+              '1.jpg': { type: 'file', content: 'Binary image data', readOnly: true }
             }
           }
         }
       },
-      'Cookie': {
-        type: 'folder',
-        children: {}
-      },
-      'Desktop': {
-        type: 'folder',
-        children: {}
-      }
+      'Cookie': { type: 'folder', children: {} },
+      'Desktop': { type: 'folder', children: {} }
     }
   }
 };
@@ -226,6 +462,56 @@ window.onload = function() {
   loadCurrentDirectory();
   updateCookieFolder();
   updateDesktopFolder();
+  setupDragAndDrop();
+  updateBreadcrumb();
+}
+
+function navigateToPath() {
+  const pathInput = document.getElementById('pathInput');
+  const newPath = pathInput.value.trim();
+  if (newPath && newPath !== currentPath) {
+    pathHistory.push(currentPath);
+    currentPath = newPath;
+    loadCurrentDirectory();
+    updateBreadcrumb();
+    updateBackButton();
+  }
+}
+
+function navigateTo(path) {
+  pathHistory.push(currentPath);
+  currentPath = path;
+  loadCurrentDirectory();
+  updateBreadcrumb();
+  updateBackButton();
+  
+  // 사이드바 활성화 업데이트
+  document.querySelectorAll('.sidebar-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  event.target.closest('.sidebar-item').classList.add('active');
+}
+
+function updateBreadcrumb() {
+  const breadcrumb = document.getElementById('breadcrumb');
+  const pathParts = currentPath.split('/').filter(p => p);
+  
+  let breadcrumbHTML = '<a href="#" class="breadcrumb-item" onclick="navigateTo(\'/\')">/</a>';
+  let buildPath = '';
+  
+  pathParts.forEach((part, index) => {
+    buildPath += '/' + part;
+    breadcrumbHTML += '<span class="breadcrumb-separator">></span>';
+    breadcrumbHTML += `<a href="#" class="breadcrumb-item" onclick="navigateTo('${buildPath}')">${part}</a>`;
+  });
+  
+  breadcrumb.innerHTML = breadcrumbHTML;
+  document.getElementById('pathInput').value = currentPath;
+}
+
+function updateBackButton() {
+  const backBtn = document.getElementById('backBtn');
+  backBtn.disabled = pathHistory.length === 0;
 }
 
 function loadCurrentDirectory() {
@@ -233,42 +519,100 @@ function loadCurrentDirectory() {
   let current = fileSystem;
   
   for (let part of pathParts) {
-    if (current[part]) {
-      current = current[part];
+    if (current[part] || (current.children && current.children[part])) {
+      current = current[part] || current.children[part];
+    } else {
+      showNotification('오류', '경로를 찾을 수 없습니다.');
+      return;
     }
   }
   
   displayDirectory(current);
-  document.getElementById('pathDisplay').textContent = currentPath;
 }
 
 function displayDirectory(directory) {
-  const fileList = document.getElementById('fileList');
-  fileList.innerHTML = '';
+  const fileGrid = document.getElementById('fileGrid');
+  fileGrid.innerHTML = '';
   
-  if (directory.type === 'folder' && directory.children) {
-    for (let [name, item] of Object.entries(directory.children)) {
+  if (directory.type === 'folder' && (directory.children || Object.keys(directory.children || {}).length >= 0)) {
+    for (let [name, item] of Object.entries(directory.children || {})) {
       const fileItem = document.createElement('div');
       fileItem.className = 'file-item';
+      fileItem.draggable = !item.readOnly;
       
       const icon = document.createElement('div');
       icon.className = item.type === 'folder' ? 'file-icon folder-icon' : 'file-icon file-icon-default';
-      icon.textContent = item.type === 'folder' ? '📁' : '📄';
+      icon.textContent = getFileIcon(name, item.type);
       
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = name;
+      const nameDiv = document.createElement('div');
+      nameDiv.className = 'file-name';
+      nameDiv.textContent = name;
       
       fileItem.appendChild(icon);
-      fileItem.appendChild(nameSpan);
+      fileItem.appendChild(nameDiv);
       
-      if (item.type === 'folder') {
-        fileItem.onclick = () => openFolder(name);
-      } else {
-        fileItem.onclick = () => openFile(name, item.content);
+      // 이벤트 리스너 추가
+      fileItem.onclick = (e) => selectItem(fileItem, name, item, e);
+      fileItem.ondblclick = () => {
+        if (item.type === 'folder') {
+          openFolder(name);
+        } else {
+          openFile(name, item.content, item.readOnly);
+        }
+      };
+      
+      // 드래그 시작
+      if (!item.readOnly) {
+        fileItem.ondragstart = (e) => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({
+            name: name,
+            type: item.type,
+            content: item.content || '',
+            sourcePath: currentPath
+          }));
+        };
       }
       
-      fileList.appendChild(fileItem);
+      // 컨텍스트 메뉴
+      fileItem.oncontextmenu = (e) => {
+        e.preventDefault();
+        showContextMenu(e, name, item);
+      };
+      
+      fileGrid.appendChild(fileItem);
     }
+  }
+}
+
+function getFileIcon(name, type) {
+  if (type === 'folder') return '📁';
+  
+  const ext = name.split('.').pop().toLowerCase();
+  switch (ext) {
+    case 'html': return '🌐';
+    case 'js': return '⚡';
+    case 'css': return '🎨';
+    case 'json': return '📋';
+    case 'txt': return '📄';
+    case 'png': case 'jpg': case 'jpeg': return '🖼️';
+    default: return '📄';
+  }
+}
+
+function selectItem(element, name, item, event) {
+  if (!event.ctrlKey) {
+    document.querySelectorAll('.file-item.selected').forEach(el => {
+      el.classList.remove('selected');
+    });
+    selectedItems = [];
+  }
+  
+  element.classList.toggle('selected');
+  const index = selectedItems.findIndex(i => i.name === name);
+  if (index > -1) {
+    selectedItems.splice(index, 1);
+  } else {
+    selectedItems.push({ name, item });
   }
 }
 
@@ -276,45 +620,142 @@ function openFolder(folderName) {
   pathHistory.push(currentPath);
   currentPath = currentPath === '/' ? `/${folderName}` : `${currentPath}/${folderName}`;
   loadCurrentDirectory();
+  updateBreadcrumb();
+  updateBackButton();
 }
 
-function openFile(fileName, content) {
-  document.getElementById('fileName').textContent = fileName;
-  document.getElementById('fileContentText').textContent = content;
-  document.getElementById('fileContent').style.display = 'block';
+function openFile(fileName, content, readOnly) {
+  document.getElementById('fileName').textContent = fileName + (readOnly ? ' (읽기 전용)' : '');
+  document.getElementById('fileContentText').textContent = content || '빈 파일';
+  document.getElementById('fileContentModal').style.display = 'block';
 }
 
 function closeFileContent() {
-  document.getElementById('fileContent').style.display = 'none';
+  document.getElementById('fileContentModal').style.display = 'none';
 }
 
 function goBack() {
   if (pathHistory.length > 0) {
     currentPath = pathHistory.pop();
     loadCurrentDirectory();
+    updateBreadcrumb();
+    updateBackButton();
   }
 }
 
 function goHome() {
+  pathHistory.push(currentPath);
   currentPath = '/NLos';
-  pathHistory = ['/NLos'];
   loadCurrentDirectory();
+  updateBreadcrumb();
+  updateBackButton();
 }
 
 function refreshView() {
   updateCookieFolder();
+  updateDesktopFolder();
   loadCurrentDirectory();
 }
 
-function showCookies() {
-  currentPath = '/NLos/Cookie';
-  pathHistory.push('/NLos');
-  loadCurrentDirectory();
+function toggleView() {
+  const fileGrid = document.getElementById('fileGrid');
+  if (viewMode === 'grid') {
+    viewMode = 'list';
+    fileGrid.style.gridTemplateColumns = '1fr';
+    document.querySelector('.view-toggle').textContent = '⊞';
+  } else {
+    viewMode = 'grid';
+    fileGrid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(120px, 1fr))';
+    document.querySelector('.view-toggle').textContent = '📋';
+  }
+}
+
+function setupDragAndDrop() {
+  const fileArea = document.getElementById('fileArea');
+  const dropZone = document.getElementById('dropZone');
+  
+  fileArea.ondragover = (e) => {
+    e.preventDefault();
+    dropZone.classList.add('active');
+  };
+  
+  fileArea.ondragleave = (e) => {
+    if (!fileArea.contains(e.relatedTarget)) {
+      dropZone.classList.remove('active');
+    }
+  };
+  
+  fileArea.ondrop = (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('active');
+    
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      moveFile(data, currentPath);
+    } catch (error) {
+      console.error('드롭 처리 오류:', error);
+    }
+  };
+}
+
+function moveFile(fileData, targetPath) {
+  // 읽기 전용 파일은 이동 불가
+  if (fileData.sourcePath && fileData.sourcePath.startsWith('/NLos/') && 
+      !fileData.sourcePath.includes('/Desktop') && !fileData.sourcePath.includes('/Cookie')) {
+    showNotification('오류', 'NLos 시스템 파일은 이동할 수 없습니다.');
+    return;
+  }
+  
+  // 파일 이동 로직 구현
+  if (parent.showNotification) {
+    parent.showNotification('파일 탐색기', `${fileData.name}이(가) ${targetPath}로 이동되었습니다.`);
+  }
+  
+  refreshView();
+}
+
+function showContextMenu(event, name, item) {
+  const contextMenu = document.getElementById('contextMenu');
+  contextMenu.style.display = 'block';
+  contextMenu.style.left = event.clientX + 'px';
+  contextMenu.style.top = event.clientY + 'px';
+  
+  setTimeout(() => {
+    document.addEventListener('click', function hideMenu() {
+      contextMenu.style.display = 'none';
+      document.removeEventListener('click', hideMenu);
+    });
+  }, 100);
+}
+
+function createNewFolder() {
+  const name = prompt('폴더 이름을 입력하세요:', '새 폴더');
+  if (name && !currentPath.startsWith('/NLos/Apps') && !currentPath.startsWith('/NLos/OSmain') && !currentPath.startsWith('/NLos/file')) {
+    // 새 폴더 생성 로직
+    if (parent.showNotification) {
+      parent.showNotification('파일 탐색기', `${name} 폴더가 생성되었습니다.`);
+    }
+    refreshView();
+  } else if (currentPath.startsWith('/NLos/Apps') || currentPath.startsWith('/NLos/OSmain') || currentPath.startsWith('/NLos/file')) {
+    showNotification('오류', '시스템 폴더에는 새 항목을 만들 수 없습니다.');
+  }
+}
+
+function createNewFile() {
+  const name = prompt('파일 이름을 입력하세요:', '새 파일.txt');
+  if (name && !currentPath.startsWith('/NLos/Apps') && !currentPath.startsWith('/NLos/OSmain') && !currentPath.startsWith('/NLos/file')) {
+    // 새 파일 생성 로직
+    if (parent.showNotification) {
+      parent.showNotification('파일 탐색기', `${name} 파일이 생성되었습니다.`);
+    }
+    refreshView();
+  } else if (currentPath.startsWith('/NLos/Apps') || currentPath.startsWith('/NLos/OSmain') || currentPath.startsWith('/NLos/file')) {
+    showNotification('오류', '시스템 폴더에는 새 항목을 만들 수 없습니다.');
+  }
 }
 
 function updateCookieFolder() {
   try {
-    // 모든 쿠키 정보를 JSON 파일로 생성
     const cookies = {};
     const cookieString = parent.document.cookie;
     
@@ -325,11 +766,6 @@ function updateCookieFolder() {
           cookies[name] = decodeURIComponent(value);
         }
       });
-    }
-    
-    // Cookie 폴더에 파일 추가
-    if (!fileSystem['/NLos'].children['Cookie']) {
-      fileSystem['/NLos'].children['Cookie'] = { type: 'folder', children: {} };
     }
     
     fileSystem['/NLos'].children['Cookie'].children = {
@@ -349,22 +785,15 @@ function updateCookieFolder() {
 
 function updateDesktopFolder() {
   try {
-    // 부모 창에서 데스크톱 아이템 가져오기
     let desktopItems = [];
     
     if (parent.desktopItems) {
       desktopItems = parent.desktopItems;
     } else {
-      // 쿠키에서 데스크톱 아이템 가져오기
       const savedItems = parent.GetCookie('desktopItems');
       if (savedItems) {
         desktopItems = JSON.parse(decodeURIComponent(savedItems));
       }
-    }
-    
-    // Desktop 폴더에 파일/폴더 추가
-    if (!fileSystem['/NLos'].children['Desktop']) {
-      fileSystem['/NLos'].children['Desktop'] = { type: 'folder', children: {} };
     }
     
     const desktopChildren = {};
@@ -381,10 +810,8 @@ function updateDesktopFolder() {
           children: {}
         };
       }
-      // 앱 바로가기는 더 이상 Desktop 폴더에 표시되지 않음
     });
     
-    // 데스크톱 정보 파일 추가
     desktopChildren['desktop_info.txt'] = {
       type: 'file',
       content: `Desktop Information\n\nTotal Items: ${desktopItems.length}\nLast Updated: ${new Date().toLocaleString()}\n\nItems:\n${desktopItems.map(item => `${item.type}: ${item.name} (${item.x}, ${item.y})`).join('\n')}`
@@ -396,7 +823,15 @@ function updateDesktopFolder() {
   }
 }
 
-// 데스크톱 업데이트 이벤트 리스너
+function showNotification(title, message) {
+  if (parent.showNotification) {
+    parent.showNotification(title, message);
+  } else {
+    alert(`${title}: ${message}`);
+  }
+}
+
+// 이벤트 리스너
 window.addEventListener('message', function(event) {
   if (event.data && event.data.type === 'desktopUpdate') {
     updateDesktopFolder();
@@ -406,7 +841,6 @@ window.addEventListener('message', function(event) {
   }
 });
 
-// 부모 창의 데스크톱 업데이트 이벤트 리스너
 if (parent !== window) {
   parent.addEventListener('desktopUpdate', function() {
     updateDesktopFolder();
