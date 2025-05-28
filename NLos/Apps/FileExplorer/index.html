@@ -380,12 +380,8 @@ function updateDesktopFolder() {
           type: 'folder',
           children: {}
         };
-      } else if (item.type === 'app') {
-        desktopChildren[item.name + '.lnk'] = {
-          type: 'file',
-          content: `앱 바로가기: ${item.name}\nID: ${item.id}\n위치: x=${item.x}, y=${item.y}`
-        };
       }
+      // 앱 바로가기는 더 이상 Desktop 폴더에 표시되지 않음
     });
     
     // 데스크톱 정보 파일 추가

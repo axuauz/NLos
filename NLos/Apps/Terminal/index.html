@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Terminal</title>
+<style>
+body {
+  font-family: 'Courier New', monospace;
+  margin: 0;
+  padding: 0;
+  background: #1e1e1e;
+  color: #00ff00;
+  overflow: hidden;
+}
+
+.terminal-container {
+  width: 100%;
+  height: 100vh;
+  padding: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal-header {
+  color: #00ff00;
+  font-size: 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #333;
+  padding-bottom: 5px;
+}
+
+.terminal-output {
+  flex: 1;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  margin-bottom: 10px;
+  padding: 5px;
+  background: #000;
+  border: 1px solid #333;
+}
+
+.terminal-input-container {
+  display: flex;
+  align-items: center;
+  background: #000;
+  border: 1px solid #333;
+  padding: 5px;
+}
+
+.terminal-prompt {
+  color: #00ff00;
+  margin-right: 5px;
+}
+
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #00ff00;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  outline: none;
+}
+
+.terminal-input:focus {
+  outline: none;
+}
+
+.scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #333 #1e1e1e;
+}
+
+.scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scrollbar::-webkit-scrollbar-track {
+  background: #1e1e1e;
+}
+
+.scrollbar::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+</style>
+</head>
+<body>
+<div class="terminal-container">
+  <div class="terminal-header">
+    NLos Terminal v1.0 - 명령어를 입력하세요 (help를 입력하여 도움말 보기)
+  </div>
+  
+  <div class="terminal-output scrollbar" id="terminalOutput">
+NLos Terminal v1.0
+Copyright © 2023 Naoul all rights reserved.
+환영합니다! 'help'를 입력하여 사용 가능한 명령어를 확인하세요.
+
+  </div>
+  
+  <div class="terminal-input-container">
+    <span class="terminal-prompt">user@NLos:~$</span>
+    <input type="text" class="terminal-input" id="terminalInput" autocomplete="off" placeholder="명령어를 입력하세요...">
+  </div>
+</div>
+
+<script>
+const terminalOutput = document.getElementById('terminalOutput');
+const terminalInput = document.getElementById('terminalInput');
+let commandHistory = [];
+let historyIndex = -1;
+let currentDirectory = '/NLos';
+
+// 파일 시스템 (간단한 구조)
+const fileSystem = {
+  '/NLos': {
+    type: 'directory',
+    files: ['Apps', 'OSmain', 'file', 'OSsystem'],
+    content: {}
+  },
+  '/NLos/Apps': {
+    type: 'directory',
+    files: ['AppStore', 'FileExplorer', 'Settings', 'Terminal', 'Calculator'],
+    content: {}
+  }
+};
+
+// 사용 가능한 명령어들
+const commands = {
+  help: {
+    description: '사용 가능한 명령어 목록을 표시합니다.',
+    usage: 'help [command]',
+    execute: function(args) {
+      if (args.length > 0) {
+        const cmd = args[0];
+        if (commands[cmd]) {
+          return `${cmd}: ${commands[cmd].description}\n사용법: ${commands[cmd].usage}`;
+        } else {
+          return `알 수 없는 명령어: ${cmd}`;
+        }
+      } else {
+        let helpText = '사용 가능한 명령어:\n\n';
+        Object.keys(commands).forEach(cmd => {
+          helpText += `  ${cmd.padEnd(12)} - ${commands[cmd].description}\n`;
+        });
+        helpText += '\n특정 명령어에 대한 자세한 정보는 "help [명령어]"를 사용하세요.';
+        return helpText;
+      }
+    }
+  },
+
+  clear: {
+    description: '터미널 화면을 지웁니다.',
+    usage: 'clear',
+    execute: function(args) {
+      terminalOutput.textContent = '';
+      return '';
+    }
+  },
+
+  echo: {
+    description: '입력된 텍스트를 출력합니다.',
+    usage: 'echo [text]',
+    execute: function(args) {
+      return args.join(' ');
+    }
+  },
+
+  date: {
+    description: '현재 날짜와 시간을 표시합니다.',
+    usage: 'date',
+    execute: function(args) {
+      return new Date().toLocaleString('ko-KR');
+    }
+  },
+
+  pwd: {
+    description: '현재 작업 디렉토리를 표시합니다.',
+    usage: 'pwd',
+    execute: function(args) {
+      return currentDirectory;
+    }
+  },
+
+  ls: {
+    description: '현재 디렉토리의 파일과 폴더 목록을 표시합니다.',
+    usage: 'ls [-l]',
+    execute: function(args) {
+      const longFormat = args.includes('-l');
+      
+      if (fileSystem[currentDirectory]) {
+        const files = fileSystem[currentDirectory].files || [];
+        if (longFormat) {
+          let output = '총 ' + files.length + '개 항목\n';
+          files.forEach(file => {
+            const type = fileSystem[currentDirectory + '/' + file] ? 'd' : '-';
+            const size = Math.floor(Math.random() * 10000) + 1000;
+            const date = new Date().toLocaleDateString('ko-KR');
+            output += `${type}rwxr-xr-x 1 user user ${size.toString().padStart(8)} ${date} ${file}\n`;
+          });
+          return output.trim();
+        } else {
+          return files.join('  ');
+        }
+      } else {
+        return '디렉토리를 찾을 수 없습니다.';
+      }
+    }
+  },
+
+  calc: {
+    description: '간단한 계산을 수행합니다.',
+    usage: 'calc [expression]',
+    execute: function(args) {
+      if (args.length === 0) {
+        return '계산할 식을 입력하세요. 예: calc 2 + 3';
+      }
+      
+      try {
+        const expression = args.join(' ');
+        // 보안을 위해 기본적인 수학 연산만 허용
+        const safeExpression = expression.replace(/[^0-9+\-*/().\s]/g, '');
+        if (safeExpression !== expression) {
+          return '잘못된 문자가 포함되어 있습니다. 숫자와 +, -, *, /, (), .만 사용 가능합니다.';
+        }
+        
+        const result = eval(safeExpression);
+        return `${expression} = ${result}`;
+      } catch (error) {
+        return '계산 오류: ' + error.message;
+      }
+    }
+  },
+
+  whoami: {
+    description: '현재 사용자 정보를 표시합니다.',
+    usage: 'whoami',
+    execute: function(args) {
+      return 'user';
+    }
+  },
+
+  uname: {
+    description: '시스템 정보를 표시합니다.',
+    usage: 'uname [-a]',
+    execute: function(args) {
+      if (args.includes('-a')) {
+        return 'NLos 3.0 Alpha WebOS x86_64 GNU/Web';
+      } else {
+        return 'NLos';
+      }
+    }
+  },
+
+  history: {
+    description: '명령어 히스토리를 표시합니다.',
+    usage: 'history',
+    execute: function(args) {
+      return commandHistory.map((cmd, index) => `${(index + 1).toString().padStart(4)}: ${cmd}`).join('\n');
+    }
+  },
+
+  weather: {
+    description: '가상의 날씨 정보를 표시합니다.',
+    usage: 'weather [city]',
+    execute: function(args) {
+      const city = args.length > 0 ? args[0] : 'Seoul';
+      const weather = ['맑음', '흐림', '비', '눈', '안개'][Math.floor(Math.random() * 5)];
+      const temp = Math.floor(Math.random() * 30) + 5;
+      return `${city}의 날씨: ${weather}, 온도: ${temp}°C`;
+    }
+  },
+
+  fortune: {
+    description: '랜덤한 명언을 표시합니다.',
+    usage: 'fortune',
+    execute: function(args) {
+      const fortunes = [
+        '오늘도 좋은 하루 되세요!',
+        '프로그래밍은 예술입니다.',
+        '버그는 기능의 다른 이름입니다.',
+        '코드는 시를 쓰듯이 작성하세요.',
+        '디버깅은 버그를 만드는 것보다 두 배 어렵다.'
+      ];
+      return fortunes[Math.floor(Math.random() * fortunes.length)];
+    }
+  }
+};
+
+// 명령어 실행 함수
+function executeCommand(input) {
+  const parts = input.trim().split(/\s+/);
+  const command = parts[0].toLowerCase();
+  const args = parts.slice(1);
+  
+  if (command === '') {
+    return '';
+  }
+  
+  // 명령어 히스토리에 추가
+  commandHistory.push(input);
+  
+  if (commands[command]) {
+    return commands[command].execute(args);
+  } else {
+    return `알 수 없는 명령어: ${command}. 'help'를 입력하여 사용 가능한 명령어를 확인하세요.`;
+  }
+}
+
+// 출력 함수
+function addOutput(text, isCommand = false) {
+  if (isCommand) {
+    terminalOutput.textContent += `user@NLos:~$ ${text}\n`;
+  } else if (text) {
+    terminalOutput.textContent += text + '\n';
+  }
+  terminalOutput.scrollTop = terminalOutput.scrollHeight;
+}
+
+// 엔터 키 처리
+terminalInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const command = terminalInput.value;
+    addOutput(command, true);
+    
+    const result = executeCommand(command);
+    if (result) {
+      addOutput(result);
+    }
+    
+    terminalInput.value = '';
+    historyIndex = -1;
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (commandHistory.length > 0) {
+      if (historyIndex === -1) {
+        historyIndex = commandHistory.length - 1;
+      } else if (historyIndex > 0) {
+        historyIndex--;
+      }
+      terminalInput.value = commandHistory[historyIndex];
+    }
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (historyIndex !== -1) {
+      if (historyIndex < commandHistory.length - 1) {
+        historyIndex++;
+        terminalInput.value = commandHistory[historyIndex];
+      } else {
+        historyIndex = -1;
+        terminalInput.value = '';
+      }
+    }
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    // 간단한 자동완성 (명령어만)
+    const currentInput = terminalInput.value;
+    const matches = Object.keys(commands).filter(cmd => cmd.startsWith(currentInput));
+    if (matches.length === 1) {
+      terminalInput.value = matches[0];
+    } else if (matches.length > 1) {
+      addOutput(matches.join('  '));
+    }
+  }
+});
+
+// 터미널 클릭 시 입력창에 포커스
+document.addEventListener('click', function() {
+  terminalInput.focus();
+});
+
+// 초기 포커스
+terminalInput.focus();
+</script>
+</body>
+</html>

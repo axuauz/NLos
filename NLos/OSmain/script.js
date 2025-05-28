@@ -311,13 +311,7 @@ function createDesktopItem(item) {
   desktopItem.style.top = item.y + 'px';
   desktopItem.setAttribute('data-item-id', item.id);
   
-  if (item.type === 'app') {
-    desktopItem.innerHTML = `
-      <div class="desktop-icon" style="background-image: url('/NLos/file/AppIcon/${item.id}.png')"></div>
-      <div class="desktop-label">${item.name}</div>
-    `;
-    desktopItem.ondblclick = () => OpenApp(item.id);
-  } else if (item.type === 'file') {
+  if (item.type === 'file') {
     desktopItem.innerHTML = `
       <div class="desktop-icon file-icon">📄</div>
       <div class="desktop-label">${item.name}</div>
@@ -468,9 +462,11 @@ function setupDesktopDropZone() {
     try {
       const item = JSON.parse(data);
       
-      // 앱 바로가기 추가
-      if (item.type === 'app' || item.id) {
-        addAppToDesktop(item, e.clientX, e.clientY);
+      // 파일만 바탕화면에 추가 가능
+      if (item.type === 'file' || item.type === 'folder') {
+        addFileToDesktop(item, e.clientX, e.clientY);
+      } else if (item.type === 'app') {
+        showNotification('시스템', '앱 아이콘은 UnderBar에만 추가할 수 있습니다.');
       }
     } catch (error) {
       console.error('드롭 처리 오류:', error);
@@ -478,19 +474,25 @@ function setupDesktopDropZone() {
   };
 }
 
-function addAppToDesktop(app, x, y) {
-  const desktopApp = {
-    id: app.id || app.name,
-    type: 'app',
-    name: app.name || app.id,
+function addFileToDesktop(file, x, y) {
+  const desktopFile = {
+    id: file.id || 'file_' + Date.now(),
+    type: file.type,
+    name: file.name,
     x: x,
-    y: y
+    y: y,
+    content: file.content || ''
   };
   
-  desktopItems.push(desktopApp);
+  desktopItems.push(desktopFile);
   saveDesktopItems();
-  createDesktopItem(desktopApp);
+  createDesktopItem(desktopFile);
   updateFileExplorerDesktop();
+}
+
+function addAppToDesktop(app, x, y) {
+  // 앱 아이콘은 더 이상 바탕화면에 추가되지 않음
+  showNotification('시스템', '앱 아이콘은 UnderBar에만 추가할 수 있습니다.');
 }
 
 function updateFileExplorerDesktop() {
