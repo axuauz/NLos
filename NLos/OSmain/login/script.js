@@ -26,6 +26,17 @@ setTimeout("if(StopClock==0){DateUpdate()}",500)
 ClockUpdate();
 DateUpdate();
 function login(){
+  const savedPassword = GetCookie('userPassword');
+  const autoLogin = GetCookie('autoLogin');
+  
+  if (savedPassword && autoLogin !== 'true') {
+    const enteredPassword = prompt('비밀번호를 입력하세요:');
+    if (enteredPassword !== savedPassword) {
+      alert('비밀번호가 일치하지 않습니다.');
+      return;
+    }
+  }
+  
   document.body.style="background-image: url('/NLos/file/OSbackground/"+RandomNumber+".jpg');background-size: cover;background-color: transparent;"
  document.getElementById("account").style='display: flex;justify-content: center;align-items: center;'
 document.getElementsByClassName("footer")[0].innerHTML=null;

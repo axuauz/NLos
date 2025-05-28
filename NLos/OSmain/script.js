@@ -20,8 +20,17 @@ SetCookie("OsSet",OsSet,expire)
   OsSet=GetCookie("UnderBarAppIcon1");
 }
 //////////////////
-RandomNumber=Math.floor(Math.random() * 10);
-document.body.style="background-image: url('/NLos/file/OSbackground/"+RandomNumber+".jpg');background-size: cover;"
+// 배경화면 설정 적용
+const mainWallpaper = GetCookie('mainWallpaper');
+let backgroundNumber;
+
+if (mainWallpaper === 'random' || !mainWallpaper) {
+  backgroundNumber = Math.floor(Math.random() * 10);
+} else {
+  backgroundNumber = mainWallpaper;
+}
+
+document.body.style="background-image: url('/NLos/file/OSbackground/"+backgroundNumber+".jpg');background-size: cover;"
 //////////////
 StopClock=0
 time=new Date()
@@ -248,4 +257,253 @@ function addNewAppIcon(slotNumber, appId) {
   // Settings 아이콘 앞에 삽입
   const settingsIcon = document.getElementById('SettingsIcon');
   underBar.insertBefore(newIcon, settingsIcon);
+}
+
+// 알림 시스템
+let notifications = [];
+let notificationId = 0;
+
+// 기본 alert 함수 오버라이드
+window.alert = function(message) {
+  showNotification('시스템 알림', message);
+};
+
+function showNotification(title, message, type = 'info') {
+  const notification = {
+    id: ++notificationId,
+    title: title,
+    message: message,
+    type: type,
+    timestamp: new Date()
+  };
+  
+  notifications.unshift(notification);
+  
+  // 알림 표시
+  displayNotification(notification);
+  
+  // 알림센터에 추가
+  addToNotificationCenter(notification);
+  
+  // 5초 후 자동 제거
+  setTimeout(() => {
+    removeNotificationDisplay(notification.id);
+  }, 5000);
+}
+
+function displayNotification(notification) {
+  const notificationEl = document.createElement('div');
+  notificationEl.id = `notification-${notification.id}`;
+  notificationEl.className = 'notification-popup';
+  notificationEl.innerHTML = `
+    <div class="notification-header">
+      <strong>${notification.title}</strong>
+      <button class="notification-close" onclick="removeNotificationDisplay(${notification.id})">×</button>
+    </div>
+    <div class="notification-message">${notification.message}</div>
+    <div class="notification-time">${notification.timestamp.toLocaleTimeString()}</div>
+  `;
+  
+  document.body.appendChild(notificationEl);
+  
+  // 애니메이션 효과
+  setTimeout(() => {
+    notificationEl.classList.add('show');
+  }, 100);
+}
+
+function removeNotificationDisplay(id) {
+  const notificationEl = document.getElementById(`notification-${id}`);
+  if (notificationEl) {
+    notificationEl.classList.remove('show');
+    setTimeout(() => {
+      notificationEl.remove();
+    }, 300);
+  }
+}
+
+function addToNotificationCenter(notification) {
+  // 알림센터에 알림 추가 (나중에 구현될 함수)
+}
+
+// 제어센터 및 알림센터 토글
+function toggleControlCenter() {
+  const controlCenter = document.getElementById('controlCenter');
+  if (controlCenter) {
+    controlCenter.classList.toggle('show');
+  } else {
+    createControlCenter();
+  }
+}
+
+function createControlCenter() {
+  const controlCenter = document.createElement('div');
+  controlCenter.id = 'controlCenter';
+  controlCenter.className = 'control-center';
+  
+  controlCenter.innerHTML = `
+    <div class="control-item">
+      <span>🌐 WiFi</span>
+      <button class="control-toggle active" id="wifiToggle" onclick="toggleWifi()">ON</button>
+    </div>
+    <div class="control-item">
+      <span>📶 Bluetooth</span>
+      <button class="control-toggle" id="bluetoothToggle" onclick="toggleBluetooth()">OFF</button>
+    </div>
+    <div class="control-item">
+      <span>🔆 전체화면</span>
+      <button class="control-toggle" id="fullscreenToggle" onclick="toggleFullscreen()">OFF</button>
+    </div>
+    <div class="control-item">
+      <span>🌙 다크모드</span>
+      <button class="control-toggle" id="darkmodeToggle" onclick="toggleDarkMode()">OFF</button>
+    </div>
+    <div class="control-item">
+      <span>🔊 소리</span>
+      <input type="range" min="0" max="100" value="50" id="volumeSlider" onchange="changeVolume(this.value)" style="margin-left: 10px;">
+    </div>
+  `;
+  
+  document.body.appendChild(controlCenter);
+  setTimeout(() => {
+    controlCenter.classList.add('show');
+  }, 100);
+}
+
+function toggleWifi() {
+  const toggle = document.getElementById('wifiToggle');
+  const isActive = toggle.classList.contains('active');
+  
+  if (isActive) {
+    toggle.classList.remove('active');
+    toggle.textContent = 'OFF';
+    showNotification('WiFi', 'WiFi가 비활성화되었습니다.');
+  } else {
+    toggle.classList.add('active');
+    toggle.textContent = 'ON';
+    showNotification('WiFi', 'WiFi가 활성화되었습니다.');
+  }
+}
+
+function toggleBluetooth() {
+  const toggle = document.getElementById('bluetoothToggle');
+  const isActive = toggle.classList.contains('active');
+  
+  if (isActive) {
+    toggle.classList.remove('active');
+    toggle.textContent = 'OFF';
+    showNotification('Bluetooth', 'Bluetooth가 비활성화되었습니다.');
+  } else {
+    toggle.classList.add('active');
+    toggle.textContent = 'ON';
+    showNotification('Bluetooth', 'Bluetooth가 활성화되었습니다.');
+  }
+}
+
+function toggleFullscreen() {
+  const toggle = document.getElementById('fullscreenToggle');
+  
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().then(() => {
+      toggle.classList.add('active');
+      toggle.textContent = 'ON';
+      showNotification('전체화면', '전체화면 모드가 활성화되었습니다.');
+    }).catch(() => {
+      showNotification('전체화면', '전체화면 모드를 지원하지 않습니다.');
+    });
+  } else {
+    document.exitFullscreen().then(() => {
+      toggle.classList.remove('active');
+      toggle.textContent = 'OFF';
+      showNotification('전체화면', '전체화면 모드가 비활성화되었습니다.');
+    });
+  }
+}
+
+function toggleDarkMode() {
+  const toggle = document.getElementById('darkmodeToggle');
+  const isActive = toggle.classList.contains('active');
+  
+  if (isActive) {
+    toggle.classList.remove('active');
+    toggle.textContent = 'OFF';
+    document.body.style.filter = 'none';
+    showNotification('다크모드', '다크모드가 비활성화되었습니다.');
+  } else {
+    toggle.classList.add('active');
+    toggle.textContent = 'ON';
+    document.body.style.filter = 'invert(1) hue-rotate(180deg)';
+    showNotification('다크모드', '다크모드가 활성화되었습니다.');
+  }
+}
+
+function changeVolume(value) {
+  showNotification('볼륨', `볼륨이 ${value}%로 설정되었습니다.`);
+}
+
+function toggleNotificationCenter() {
+  const notificationCenter = document.getElementById('notificationCenter');
+  if (notificationCenter) {
+    notificationCenter.classList.toggle('show');
+  } else {
+    createNotificationCenter();
+  }
+}
+
+function createNotificationCenter() {
+  const notificationCenter = document.createElement('div');
+  notificationCenter.id = 'notificationCenter';
+  notificationCenter.className = 'notification-center';
+  
+  updateNotificationCenter(notificationCenter);
+  
+  document.body.appendChild(notificationCenter);
+  setTimeout(() => {
+    notificationCenter.classList.add('show');
+  }, 100);
+}
+
+function updateNotificationCenter(center) {
+  let content = `
+    <div class="notification-center-header">
+      알림센터
+      <button class="clear-all-btn" onclick="clearAllNotifications()">모두 지우기</button>
+    </div>
+  `;
+  
+  if (notifications.length === 0) {
+    content += '<p style="text-align: center; color: #666; margin: 20px 0;">알림이 없습니다.</p>';
+  } else {
+    notifications.forEach(notification => {
+      content += `
+        <div class="notification-item">
+          <div class="notification-item-header">
+            ${notification.title}
+            <button class="delete-notification" onclick="deleteNotification(${notification.id})">삭제</button>
+          </div>
+          <div class="notification-item-message">${notification.message}</div>
+          <div class="notification-item-time">${notification.timestamp.toLocaleString()}</div>
+        </div>
+      `;
+    });
+  }
+  
+  center.innerHTML = content;
+}
+
+function deleteNotification(id) {
+  notifications = notifications.filter(n => n.id !== id);
+  const center = document.getElementById('notificationCenter');
+  if (center) {
+    updateNotificationCenter(center);
+  }
+}
+
+function clearAllNotifications() {
+  notifications = [];
+  const center = document.getElementById('notificationCenter');
+  if (center) {
+    updateNotificationCenter(center);
+  }
+  showNotification('알림센터', '모든 알림이 삭제되었습니다.');
 }

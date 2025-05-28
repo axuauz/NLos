@@ -215,10 +215,15 @@ function installApp(appId) {
     loadApps();
     loadInstalledApps();
     
-    // 부모 창에 새 아이콘 추가 알림
+    // 부모 창에 새 아이콘 추가
     if (parent.addNewAppIcon) {
       parent.addNewAppIcon(slotNumber, appId);
     }
+    
+    // 페이지 새로고침으로 아이콘 즉시 표시
+    setTimeout(() => {
+      parent.location.reload();
+    }, 1000);
   } catch(e) {
     alert('앱 설치 중 오류가 발생했습니다.');
     console.error(e);

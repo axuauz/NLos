@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Text Editor</title>
+<style>
+body {
+  font-family: 'Nanum Gothic Coding', monospace;
+  margin: 0;
+  padding: 0;
+  background: #f5f5f5;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  background: #e0e0e0;
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid #ccc;
+}
+
+.btn {
+  padding: 8px 16px;
+  background: #B19CD9;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.btn:hover {
+  background: #9975c4;
+}
+
+.file-info {
+  margin-left: auto;
+  font-size: 12px;
+  color: #666;
+}
+
+.editor-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  margin: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.editor {
+  flex: 1;
+  border: none;
+  padding: 20px;
+  font-family: 'Nanum Gothic Coding', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+
+.status-bar {
+  background: #f8f8f8;
+  padding: 8px 20px;
+  border-top: 1px solid #e0e0e0;
+  font-size: 12px;
+  color: #666;
+  display: flex;
+  justify-content: space-between;
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn" onclick="newFile()">새 파일</button>
+  <button class="btn" onclick="saveFile()">저장</button>
+  <button class="btn" onclick="openFile()">열기</button>
+  <button class="btn" onclick="insertDateTime()">날짜/시간 삽입</button>
+  <div class="file-info" id="fileInfo">새 문서</div>
+</div>
+
+<div class="editor-container">
+  <textarea class="editor" id="editor" placeholder="여기에 텍스트를 입력하세요..."></textarea>
+  <div class="status-bar">
+    <span id="charCount">글자 수: 0</span>
+    <span id="lineCount">줄 수: 1</span>
+  </div>
+</div>
+
+<script>
+let currentFileName = '새 문서';
+let isModified = false;
+
+const editor = document.getElementById('editor');
+const fileInfo = document.getElementById('fileInfo');
+const charCount = document.getElementById('charCount');
+const lineCount = document.getElementById('lineCount');
+
+editor.addEventListener('input', function() {
+  isModified = true;
+  updateFileInfo();
+  updateStatusBar();
+});
+
+function updateFileInfo() {
+  const title = isModified ? `${currentFileName} *` : currentFileName;
+  fileInfo.textContent = title;
+}
+
+function updateStatusBar() {
+  const text = editor.value;
+  const chars = text.length;
+  const lines = text.split('\n').length;
+  
+  charCount.textContent = `글자 수: ${chars}`;
+  lineCount.textContent = `줄 수: ${lines}`;
+}
+
+function newFile() {
+  if (isModified) {
+    if (!confirm('저장하지 않은 변경사항이 있습니다. 새 파일을 만드시겠습니까?')) {
+      return;
+    }
+  }
+  
+  editor.value = '';
+  currentFileName = '새 문서';
+  isModified = false;
+  updateFileInfo();
+  updateStatusBar();
+}
+
+function saveFile() {
+  const fileName = prompt('파일 이름을 입력하세요:', currentFileName === '새 문서' ? 'document.txt' : currentFileName);
+  
+  if (fileName) {
+    currentFileName = fileName;
+    isModified = false;
+    updateFileInfo();
+    
+    // 실제 저장 기능은 브라우저 제한으로 인해 로컬 스토리지 사용
+    try {
+      localStorage.setItem(`texteditor_${fileName}`, editor.value);
+      if (parent && parent.showNotification) {
+        parent.showNotification('텍스트 에디터', `${fileName} 파일이 저장되었습니다.`);
+      }
+    } catch (e) {
+      alert('파일 저장 중 오류가 발생했습니다.');
+    }
+  }
+}
+
+function openFile() {
+  const savedFiles = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith('texteditor_')) {
+      savedFiles.push(key.replace('texteditor_', ''));
+    }
+  }
+  
+  if (savedFiles.length === 0) {
+    alert('저장된 파일이 없습니다.');
+    return;
+  }
+  
+  const fileName = prompt(`열 파일을 선택하세요:\n${savedFiles.join('\n')}\n\n파일 이름을 입력하세요:`);
+  
+  if (fileName && savedFiles.includes(fileName)) {
+    const content = localStorage.getItem(`texteditor_${fileName}`);
+    editor.value = content;
+    currentFileName = fileName;
+    isModified = false;
+    updateFileInfo();
+    updateStatusBar();
+  }
+}
+
+function insertDateTime() {
+  const now = new Date();
+  const dateTimeString = now.toLocaleString('ko-KR');
+  
+  const cursorPos = editor.selectionStart;
+  const textBefore = editor.value.substring(0, cursorPos);
+  const textAfter = editor.value.substring(editor.selectionEnd);
+  
+  editor.value = textBefore + dateTimeString + textAfter;
+  editor.selectionStart = editor.selectionEnd = cursorPos + dateTimeString.length;
+  
+  isModified = true;
+  updateFileInfo();
+  updateStatusBar();
+  editor.focus();
+}
+
+// 초기 상태바 업데이트
+updateStatusBar();
+</script>
+</body>
+</html>

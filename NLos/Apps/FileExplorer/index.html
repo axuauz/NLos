@@ -18,6 +18,16 @@ body {
   margin-bottom: 10px;
   display: flex;
   gap: 10px;
+  align-items: center;
+}
+
+.path-display {
+  background: white;
+  padding: 5px 10px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  flex: 1;
+  font-size: 12px;
 }
 
 .btn {
@@ -38,7 +48,7 @@ body {
   border: 1px solid #ddd;
   border-radius: 5px;
   padding: 10px;
-  min-height: 300px;
+  min-height: 400px;
 }
 
 .file-item {
@@ -48,6 +58,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  transition: background 0.2s;
 }
 
 .file-item:hover {
@@ -57,8 +68,52 @@ body {
 .file-icon {
   width: 20px;
   height: 20px;
-  background: #B19CD9;
   border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.folder-icon {
+  background: #FFD700;
+}
+
+.file-icon-default {
+  background: #B19CD9;
+}
+
+.file-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  border: 2px solid #B19CD9;
+  border-radius: 10px;
+  padding: 20px;
+  max-width: 80%;
+  max-height: 80%;
+  overflow: auto;
+  z-index: 10000;
+  display: none;
+}
+
+.file-content pre {
+  white-space: pre-wrap;
+  font-family: 'Nanum Gothic Coding', monospace;
+  font-size: 12px;
+}
+
+.close-btn {
+  float: right;
+  background: #ff4444;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  cursor: pointer;
 }
 </style>
 </head>
@@ -66,84 +121,224 @@ body {
 <div class="toolbar">
   <button class="btn" onclick="goBack()">← Back</button>
   <button class="btn" onclick="goHome()">🏠 Home</button>
-  <button class="btn" onclick="newFolder()">📁 New Folder</button>
-  <button class="btn" onclick="newFile()">📄 New File</button>
+  <div class="path-display" id="pathDisplay">/NLos</div>
+  <button class="btn" onclick="refreshView()">🔄 Refresh</button>
+  <button class="btn" onclick="showCookies()">🍪 Cookies</button>
 </div>
 
 <div class="file-list" id="fileList">
-  <div class="file-item">
-    <div class="file-icon"></div>
-    <span>📁 Documents</span>
-  </div>
-  <div class="file-item">
-    <div class="file-icon"></div>
-    <span>📁 Pictures</span>
-  </div>
-  <div class="file-item">
-    <div class="file-icon"></div>
-    <span>📁 Music</span>
-  </div>
-  <div class="file-item">
-    <div class="file-icon"></div>
-    <span>📄 README.txt</span>
-  </div>
-  <div class="file-item">
-    <div class="file-icon"></div>
-    <span>📄 settings.conf</span>
-  </div>
+  <!-- 파일 목록이 동적으로 생성됩니다 -->
+</div>
+
+<div class="file-content" id="fileContent">
+  <button class="close-btn" onclick="closeFileContent()">×</button>
+  <h3 id="fileName"></h3>
+  <pre id="fileContentText"></pre>
 </div>
 
 <script>
-function goBack() {
-  alert('Go back functionality would be implemented here');
+let currentPath = '/NLos';
+let pathHistory = ['/NLos'];
+
+// NLos 파일 시스템 구조
+const fileSystem = {
+  '/NLos': {
+    type: 'folder',
+    children: {
+      'Apps': {
+        type: 'folder',
+        children: {
+          'AppStore': {
+            type: 'folder',
+            children: {
+              'index.html': { type: 'file', content: 'AppStore HTML content...' }
+            }
+          },
+          'FileExplorer': {
+            type: 'folder',
+            children: {
+              'index.html': { type: 'file', content: 'FileExplorer HTML content...' }
+            }
+          },
+          'Settings': {
+            type: 'folder',
+            children: {
+              'index.html': { type: 'file', content: 'Settings HTML content...' }
+            }
+          },
+          'Calculator': {
+            type: 'folder',
+            children: {
+              'index.html': { type: 'file', content: 'Calculator HTML content...' }
+            }
+          }
+        }
+      },
+      'OSmain': {
+        type: 'folder',
+        children: {
+          'index.html': { type: 'file', content: 'OS Main HTML...' },
+          'script.js': { type: 'file', content: 'OS Main JavaScript...' },
+          'style.css': { type: 'file', content: 'OS Main CSS...' },
+          'login': {
+            type: 'folder',
+            children: {
+              'index.html': { type: 'file', content: 'Login HTML...' },
+              'script.js': { type: 'file', content: 'Login JavaScript...' },
+              'style.css': { type: 'file', content: 'Login CSS...' }
+            }
+          }
+        }
+      },
+      'file': {
+        type: 'folder',
+        children: {
+          'AppIcon': {
+            type: 'folder',
+            children: {
+              'AppStore.png': { type: 'file', content: 'Binary image data' },
+              'Settings.png': { type: 'file', content: 'Binary image data' },
+              'Calculator.png': { type: 'file', content: 'Binary image data' }
+            }
+          },
+          'OSbackground': {
+            type: 'folder',
+            children: {
+              '0.jpg': { type: 'file', content: 'Binary image data' },
+              '1.jpg': { type: 'file', content: 'Binary image data' }
+            }
+          }
+        }
+      },
+      'Cookie': {
+        type: 'folder',
+        children: {}
+      }
+    }
+  }
+};
+
+window.onload = function() {
+  loadCurrentDirectory();
+  updateCookieFolder();
 }
 
-function goHome() {
-  document.getElementById('fileList').innerHTML = `
-    <div class="file-item">
-      <div class="file-icon"></div>
-      <span>📁 Documents</span>
-    </div>
-    <div class="file-item">
-      <div class="file-icon"></div>
-      <span>📁 Pictures</span>
-    </div>
-    <div class="file-item">
-      <div class="file-icon"></div>
-      <span>📁 Music</span>
-    </div>
-    <div class="file-item">
-      <div class="file-icon"></div>
-      <span>📄 README.txt</span>
-    </div>
-  `;
+function loadCurrentDirectory() {
+  const pathParts = currentPath.split('/').filter(p => p);
+  let current = fileSystem;
+  
+  for (let part of pathParts) {
+    if (current[part]) {
+      current = current[part];
+    }
+  }
+  
+  displayDirectory(current);
+  document.getElementById('pathDisplay').textContent = currentPath;
 }
 
-function newFolder() {
-  var name = prompt('폴더 이름을 입력하세요:');
-  if(name) {
-    var fileList = document.getElementById('fileList');
-    var newItem = document.createElement('div');
-    newItem.className = 'file-item';
-    newItem.innerHTML = `
-      <div class="file-icon"></div>
-      <span>📁 ${name}</span>
-    `;
-    fileList.appendChild(newItem);
+function displayDirectory(directory) {
+  const fileList = document.getElementById('fileList');
+  fileList.innerHTML = '';
+  
+  if (directory.type === 'folder' && directory.children) {
+    for (let [name, item] of Object.entries(directory.children)) {
+      const fileItem = document.createElement('div');
+      fileItem.className = 'file-item';
+      
+      const icon = document.createElement('div');
+      icon.className = item.type === 'folder' ? 'file-icon folder-icon' : 'file-icon file-icon-default';
+      icon.textContent = item.type === 'folder' ? '📁' : '📄';
+      
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = name;
+      
+      fileItem.appendChild(icon);
+      fileItem.appendChild(nameSpan);
+      
+      if (item.type === 'folder') {
+        fileItem.onclick = () => openFolder(name);
+      } else {
+        fileItem.onclick = () => openFile(name, item.content);
+      }
+      
+      fileList.appendChild(fileItem);
+    }
   }
 }
 
-function newFile() {
-  var name = prompt('파일 이름을 입력하세요:');
-  if(name) {
-    var fileList = document.getElementById('fileList');
-    var newItem = document.createElement('div');
-    newItem.className = 'file-item';
-    newItem.innerHTML = `
-      <div class="file-icon"></div>
-      <span>📄 ${name}</span>
-    `;
-    fileList.appendChild(newItem);
+function openFolder(folderName) {
+  pathHistory.push(currentPath);
+  currentPath = currentPath === '/' ? `/${folderName}` : `${currentPath}/${folderName}`;
+  loadCurrentDirectory();
+}
+
+function openFile(fileName, content) {
+  document.getElementById('fileName').textContent = fileName;
+  document.getElementById('fileContentText').textContent = content;
+  document.getElementById('fileContent').style.display = 'block';
+}
+
+function closeFileContent() {
+  document.getElementById('fileContent').style.display = 'none';
+}
+
+function goBack() {
+  if (pathHistory.length > 0) {
+    currentPath = pathHistory.pop();
+    loadCurrentDirectory();
+  }
+}
+
+function goHome() {
+  currentPath = '/NLos';
+  pathHistory = ['/NLos'];
+  loadCurrentDirectory();
+}
+
+function refreshView() {
+  updateCookieFolder();
+  loadCurrentDirectory();
+}
+
+function showCookies() {
+  currentPath = '/NLos/Cookie';
+  pathHistory.push('/NLos');
+  loadCurrentDirectory();
+}
+
+function updateCookieFolder() {
+  try {
+    // 모든 쿠키 정보를 JSON 파일로 생성
+    const cookies = {};
+    const cookieString = parent.document.cookie;
+    
+    if (cookieString) {
+      cookieString.split(';').forEach(cookie => {
+        const [name, value] = cookie.trim().split('=');
+        if (name && value) {
+          cookies[name] = decodeURIComponent(value);
+        }
+      });
+    }
+    
+    // Cookie 폴더에 파일 추가
+    if (!fileSystem['/NLos'].children['Cookie']) {
+      fileSystem['/NLos'].children['Cookie'] = { type: 'folder', children: {} };
+    }
+    
+    fileSystem['/NLos'].children['Cookie'].children = {
+      'cookies.json': {
+        type: 'file',
+        content: JSON.stringify(cookies, null, 2)
+      },
+      'cookie_info.txt': {
+        type: 'file',
+        content: `Cookie Information\n\nTotal Cookies: ${Object.keys(cookies).length}\nLast Updated: ${new Date().toLocaleString()}\n\nCookie Details:\n${Object.entries(cookies).map(([k,v]) => `${k}: ${v}`).join('\n')}`
+      }
+    };
+  } catch (e) {
+    console.error('Cookie 폴더 업데이트 오류:', e);
   }
 }
 </script>

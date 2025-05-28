@@ -109,6 +109,29 @@ body {
   </div>
 
   <div class="setting-group">
+    <div class="setting-title">보안 설정</div>
+    
+    <div class="setting-item">
+      <div class="setting-label">로그인 비밀번호</div>
+      <div class="setting-control">
+        <input type="password" id="currentPassword" placeholder="현재 비밀번호">
+        <input type="password" id="newPassword" placeholder="새 비밀번호">
+        <button class="btn" onclick="changePassword()">변경</button>
+      </div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-label">자동 로그인</div>
+      <div class="setting-control">
+        <select id="autoLogin">
+          <option value="false">사용 안함</option>
+          <option value="true">사용</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="setting-group">
     <div class="setting-title">시스템 설정</div>
     
     <div class="setting-item">
@@ -128,6 +151,56 @@ body {
           <option value="24">24시간</option>
           <option value="12">12시간</option>
         </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="setting-group">
+    <div class="setting-title">배경화면 설정</div>
+    
+    <div class="setting-item">
+      <div class="setting-label">잠금화면 배경</div>
+      <div class="setting-control">
+        <select id="lockWallpaper">
+          <option value="random">랜덤</option>
+          <option value="0">배경화면 1</option>
+          <option value="1">배경화면 2</option>
+          <option value="2">배경화면 3</option>
+          <option value="3">배경화면 4</option>
+          <option value="4">배경화면 5</option>
+          <option value="5">배경화면 6</option>
+          <option value="6">배경화면 7</option>
+          <option value="7">배경화면 8</option>
+          <option value="8">배경화면 9</option>
+          <option value="9">배경화면 10</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-label">메인화면 배경</div>
+      <div class="setting-control">
+        <select id="mainWallpaper">
+          <option value="random">랜덤</option>
+          <option value="0">배경화면 1</option>
+          <option value="1">배경화면 2</option>
+          <option value="2">배경화면 3</option>
+          <option value="3">배경화면 4</option>
+          <option value="4">배경화면 5</option>
+          <option value="5">배경화면 6</option>
+          <option value="6">배경화면 7</option>
+          <option value="7">배경화면 8</option>
+          <option value="8">배경화면 9</option>
+          <option value="9">배경화면 10</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-label">미리보기 및 저장</div>
+      <div class="setting-control">
+        <button class="btn" onclick="previewWallpaper()">미리보기</button>
+        <button class="btn" onclick="saveWallpaperSettings()">저장</button>
       </div>
     </div>
   </div>
@@ -219,12 +292,61 @@ function resetSettings() {
       // 쿠키 삭제
       parent.SetCookie("UnderBarAppIcon1", "", new Date(0));
       parent.SetCookie("OsSet", "", new Date(0));
+      parent.SetCookie("userPassword", "", new Date(0));
+      parent.SetCookie("autoLogin", "", new Date(0));
+      parent.SetCookie("customWallpaper", "", new Date(0));
       
       alert('설정이 초기화되었습니다. 페이지를 새로고침합니다.');
       parent.location.reload();
     } catch(e) {
       alert('설정 초기화 중 오류가 발생했습니다.');
     }
+  }
+}
+
+function changePassword() {
+  const currentPassword = document.getElementById('currentPassword').value;
+  const newPassword = document.getElementById('newPassword').value;
+  
+  try {
+    const savedPassword = parent.GetCookie('userPassword');
+    
+    if (savedPassword && savedPassword !== currentPassword) {
+      alert('현재 비밀번호가 일치하지 않습니다.');
+      return;
+    }
+    
+    if (newPassword.length < 4) {
+      alert('비밀번호는 최소 4자리 이상이어야 합니다.');
+      return;
+    }
+    
+    const expire = new Date();
+    expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
+    parent.SetCookie('userPassword', newPassword, expire);
+    
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    
+    alert('비밀번호가 성공적으로 변경되었습니다.');
+  } catch(e) {
+    alert('비밀번호 변경 중 오류가 발생했습니다.');
+  }
+}
+
+function saveWallpaperSettings() {
+  const lockWallpaper = document.getElementById('lockWallpaper').value;
+  const mainWallpaper = document.getElementById('mainWallpaper').value;
+  
+  try {
+    const expire = new Date();
+    expire.setTime(expire.getTime() + (365 * 24 * 3600 * 1000 * 200));
+    parent.SetCookie('lockWallpaper', lockWallpaper, expire);
+    parent.SetCookie('mainWallpaper', mainWallpaper, expire);
+    
+    alert('배경화면 설정이 저장되었습니다.');
+  } catch(e) {
+    alert('배경화면 설정 저장 중 오류가 발생했습니다.');
   }
 }
 </script>
